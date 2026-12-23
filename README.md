@@ -44,7 +44,13 @@ Avant de publier, vérifiez que chaque solution passe bien ses tests :
 - 6 chapitres, 82 étapes. Les chapitres 1 à 3 gardent leurs étapes d'origine, suivies d'étapes plus exigeantes.
 - Chapitres 4 à 6 : dérivation et méthode de Newton, exponentielle (Euler) et π (Archimède), variables aléatoires. Ils suivent les
   exemples d'algorithmes du programme de spécialité (BO du 2 avril 2026).
-- Dans les parcours SNT, Première et Terminale, les indices ne donnent plus la ligne à écrire.
+- Dans tous les parcours, les indices posent une question au lieu de donner la ligne à écrire.
+
+## Parcours Terminale (enrichi le 23 décembre 2026)
+
+- 5 chapitres, 68 étapes. Les chapitres 1 à 3 gardent leurs étapes d'origine, suivies d'étapes plus exigeantes.
+- Chapitres 4 et 5 : valeurs approchées et logarithme (Brouncker, Briggs) ; loi binomiale et grands nombres (Galton,
+  surréservation, échantillons). Les algorithmes sont cités par les programmes de 2019 et de la rentrée 2027.
 
 ## Livret et guides
 
