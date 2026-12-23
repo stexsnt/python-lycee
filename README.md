@@ -39,6 +39,13 @@ Avant de publier, vérifiez que chaque solution passe bien ses tests :
 - « Vérifier » ne compte un essai que si le programme a changé : la solution, proposée après trois essais ratés, ne s'obtient
   pas en cliquant trois fois.
 
+## Livret et guides
+
+`documents/livret-eleve.pdf` et `documents/guide-prise-en-main.pdf` sont produits hors du dépôt par `genmue.js`, à partir du
+contenu du site et de deux modèles (`livret-src.tex`, `guide-src.tex`). Le même script produit le guide complet, qui contient
+toutes les réponses : ni lui ni les modèles ne sont publiés. Après une modification du contenu, relancer
+`node genmue.js /chemin/vers/python-lycee`, compiler avec LuaLaTeX et remplacer les deux PDF.
+
 ## Dépendances externes
 
 - Aucune pour fonctionner : Pyodide (moteur Python, version 314.0.7) est dans le dossier
