@@ -68,6 +68,10 @@ toutes les réponses : ni lui ni les modèles ne sont publiés. Après une modif
 
 ## Confort d'usage
 
+- Choix des QCM mélangés à l'affichage (`ordreChoix` dans `js/app.js`) : la place ne donne pas la réponse. Les nombres rangés et « oui / non » gardent leur ordre.
+- Pas de ligatures dans le code (fin de `css/style.css`) : `>=` et `!=` s'affichent comme ils se tapent.
+- « Vérifier » ne compte un essai que si le programme a changé.
+- Espaces insécables devant « ? ! : ; » et dans les grands nombres, posées à l'affichage, hors code.
 - `js/confort.js` (identique sur Mue, Synapse, Périple et Sésame) : message plus clair pendant le chargement de Python,
   bouton « Réessayer » en cas d'échec, et rappel de sauvegarde quand huit étapes ont été validées depuis la dernière sauvegarde.
 - `manifest.webmanifest` et `icones/` : le site peut être installé sur l'écran d'accueil d'un téléphone ou d'une tablette.

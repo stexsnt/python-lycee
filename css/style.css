@@ -370,3 +370,6 @@ dialog.projection form { margin-top: 1.2rem; }
 .rac-sous::before { content: ""; content: "" / "√"; position: absolute; left: -.6em; width: .6em; top: -.07em; bottom: -.14em; background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 63L13 55L28 81L53 0H60V5H58.5L33 100H28L7 62L2 66Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 63L13 55L28 81L53 0H60V5H58.5L33 100H28L7 62L2 66Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+
+/* Pas de ligatures dans le code (règle placée en fin de fichier : « font » les rétablit) : >= doit s'afficher comme il se tape. */
+code, pre, textarea, .mono, [class*="code"], .ed, .ed * { font-variant-ligatures: none; }

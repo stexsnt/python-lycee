@@ -414,9 +414,20 @@ function etapeLecon(z, c, i, e) {
   $("#compris", z).onclick = () => { const { gain } = reussir(c, i, 3); if (gain) toast(`+${gain} XP`); location.hash = suivant(c, i); };
 }
 
+/* Ordre d'affichage des choix d'une question, mélangé à chaque fois : la place ne doit pas donner la réponse.
+   On garde l'ordre écrit pour les nombres rangés et les réponses en oui ou non ; « les deux », « aucun », « autant »… restent à la fin. */
+function ordreChoix(choix) {
+  const ids = choix.map((x, k) => k), nb = choix.map(x => { const m = String(x).replace(/(\d)[\s\u00a0\u202f](?=\d{3})/g, "$1").replace(",", ".").match(/^\D{0,12}(-?\d+(?:\.\d+)?)/); return m ? +m[1] : NaN; });
+  const range = nb.every(x => !isNaN(x)) && (nb.every((x, k) => !k || x > nb[k - 1]) || nb.every((x, k) => !k || x < nb[k - 1]));
+  if (range || (choix.length === 2 && choix.every(x => /^(oui|non|vrai|faux)\b/i.test(x)))) return ids;
+  const fin = ids.filter(k => /^(les deux|les trois|aucune?\b|autant|toutes?\b|tous\b|ni l|on ne peut pas|impossible|pareil|la même)/i.test(choix[k])), t = ids.filter(k => !fin.includes(k));
+  for (let k = t.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [t[k], t[j]] = [t[j], t[k]]; }
+  return [...t, ...fin];
+}
+
 function etapeQcm(z, c, i, e) {
   let essais = 0, fini = false;
-  z.innerHTML = `<h1>${hr(e.q)}</h1>${e.code ? blocCode(e.code) : ""}<div class="choix">${e.choix.map((x, k) => `<button data-k="${k}">${h(x)}</button>`).join("")}</div><div class="retour-qcm" aria-live="polite"></div>`;
+  z.innerHTML = `<h1>${hr(e.q)}</h1>${e.code ? blocCode(e.code) : ""}<div class="choix">${ordreChoix(e.choix).map(k => `<button data-k="${k}">${h(e.choix[k])}</button>`).join("")}</div><div class="retour-qcm" aria-live="polite"></div>`;
   $$(".choix button", z).forEach(b => b.onclick = () => {
     if (fini) return; essais++;
     if (+b.dataset.k === e.bon) {
@@ -618,6 +629,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const afficherEtat = e => { const p = $("#etat-python"); p.dataset.etat = e; p.textContent = { repos: "Python se chargera au premier exercice de code", chargement: "Python se prépare…", pret: "Python est prêt", echec: "Python indisponible" }[e]; };
   Moteur.surEtat(afficherEtat); afficherEtat(Moteur.etat());   // Python démarre à la demande : voir Moteur.preparer
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+  // Typographie : espaces insécables devant « ? ! : ; » et dans les grands nombres, sauf dans le code.
+  const insecables = n => {
+    if (n.nodeType === 3) {
+      if (!n.parentElement || n.parentElement.closest("code, pre, textarea, script, style, svg")) return;
+      const t = n.data.replace(/ (?=[?!:;»%])/g, "\u00a0").replace(/« /g, "«\u00a0").replace(/(\d) (?=\d{3}(?!\d))/g, "$1\u00a0");
+      if (t !== n.data) n.data = t;
+    } else if (n.nodeType === 1) n.childNodes.forEach(insecables);
+  };
+  new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(insecables))).observe($("#app"), { childList: true, subtree: true });
   route();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(dessinerSerpents);
 });
