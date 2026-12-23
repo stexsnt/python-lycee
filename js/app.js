@@ -420,7 +420,7 @@ function etapeQcm(z, c, i, e) {
       fini = true; b.classList.add("bon"); $$(".choix button", z).forEach(x => x.disabled = x !== b);
       $(".retour-qcm", z).textContent = "";
       bandeauSucces(z, c, i, Math.max(1, 4 - essais), e.expl);
-    } else { b.classList.add("faux"); b.disabled = true; $(".retour-qcm", z).textContent = "Ce n'est pas ça. Relis le code ligne par ligne et réessaie."; }
+    } else { b.classList.add("faux"); b.disabled = true; $(".retour-qcm", z).textContent = e.code ? "Ce n'est pas ça. Relis le code ligne par ligne et réessaie." : "Ce n'est pas ça. Relis la question, au besoin la leçon qui précède, et réessaie."; }
   });
 }
 
@@ -469,6 +469,8 @@ function etapeOrdre(z, c, i, e) {
 
 function etapeCode(z, c, i, e) {
   const id = idEtape(c, i); let essais = 0, indices = 0, sol = false, occupe = false, revu = false;
+  // Un essai ne compte que si le programme a changé : la solution ne s'obtient pas en cliquant trois fois sur « Vérifier ».
+  let dernier = e.depart.trim();
   // Exercice déjà validé sans toutes ses étoiles : un autre jour, on repart du code de départ.
   const deja0 = S.faits[id], ancien = S.codes[id], aRefaire = deja0 && deja0.e < 3, repart = aRefaire && deja0.j !== aujourdhui();
   z.innerHTML = `<div class="duo">
@@ -494,7 +496,8 @@ function etapeCode(z, c, i, e) {
   if ($("#ancien", z)) $("#ancien", z).onclick = ev => { revu = true; ed.fixer(ancien); ev.currentTarget.outerHTML = " Ton programme est rechargé : cette fois-ci, les étoiles ne changeront pas."; };
   $("#sol", z).onclick = () => { sol = true; $(".indices", z).insertAdjacentHTML("beforeend", `<div class="indice"><strong>Une solution possible.</strong> Lis-la, comprends-la, puis réécris-la sans la copier.${blocCode(e.solution)}</div>`); $("#sol", z).hidden = true; };
   $("#verif", z).onclick = async () => {
-    if (occupe) return; occupe = true; essais++;
+    if (occupe) return; occupe = true;
+    const change = ed.valeur().trim() !== dernier; if (change || !essais && S.codes[id] !== undefined && !repart) essais++; dernier = ed.valeur().trim();
     tests.innerHTML = ""; cons.innerHTML = `<p class="muet charge">Vérification en cours…</p>`;
     const r = await verifier(e, ed.valeur(), cons); occupe = false;
     if (!z.isConnected) return;
@@ -505,7 +508,7 @@ function etapeCode(z, c, i, e) {
       bandeauSucces(tests, c, i, revu ? 0 : sol ? 1 : essais === 1 && !indices ? 3 : 2);
       if (!dejaFini && PARCOURS.some(p => p.chapitres.includes(c)) && avancement(c).fini) confettis();
     } else {
-      tests.insertAdjacentHTML("afterbegin", `<p class="echec-titre">Pas encore. ${essais >= 3 ? "Un indice peut débloquer la situation." : "Lis le détail ci-dessous, corrige, puis vérifie à nouveau."}</p>`);
+      tests.insertAdjacentHTML("afterbegin", `<p class="echec-titre">Pas encore. ${!change ? "Ton programme n'a pas changé depuis la dernière vérification." : essais >= 3 ? "Un indice peut débloquer la situation." : "Lis le détail ci-dessous, corrige, puis vérifie à nouveau."}</p>`);
       if (essais >= 3 && !sol) $("#sol", z).hidden = false;
     }
   };

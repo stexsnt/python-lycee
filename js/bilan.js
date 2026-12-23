@@ -1,5 +1,5 @@
 /* Niveaux et « code pour le professeur » : partagé par le site élève et le tableau de classe. */
-const NIVEAUX = [[0, "Œuf"], [80, "Orvet"], [220, "Couleuvre"], [450, "Vipère"], [750, "Cobra"], [1100, "Boa"], [1550, "Anaconda"], [2000, "Python royal"]];
+const NIVEAUX = [[0, "Œuf"], [80, "Orvet"], [220, "Couleuvre"], [450, "Vipère"], [750, "Cobra"], [1100, "Boa"], [1550, "Anaconda"], [2000, "Python royal"], [2800, "Titanoboa"], [3800, "Basilic"]];
 function niveau(xp) {
   let i = 0; while (i + 1 < NIVEAUX.length && NIVEAUX[i + 1][0] <= xp) i++;
   return { i, nom: NIVEAUX[i][1], min: NIVEAUX[i][0], max: i + 1 < NIVEAUX.length ? NIVEAUX[i + 1][0] : null };

@@ -29,6 +29,16 @@ Avant de publier, vérifiez que chaque solution passe bien ses tests :
 
     cd tests && npm install pyodide && node verifier.js
 
+## Parcours Seconde (enrichi le 23 décembre 2026)
+
+- 11 chapitres, 119 étapes. Les chapitres 1 à 8 gardent leurs étapes d'origine ; les étapes ajoutées sont à la fin de chaque
+  chapitre, plus exigeantes (difficulté 2 ou 3), avec des indices qui posent des questions au lieu de donner la ligne à écrire.
+- Chapitres 9 à 11 : exemples d'algorithmes du programme de mathématiques de seconde (BO du 2 avril 2026) : multiples et
+  diviseurs, balayage, première puissance, alignement, équation de droite, extremum, longueur d'une courbe, simulation.
+  Les listes n'y sont jamais nécessaires, car le programme ne les exige pas en seconde.
+- « Vérifier » ne compte un essai que si le programme a changé : la solution, proposée après trois essais ratés, ne s'obtient
+  pas en cliquant trois fois.
+
 ## Dépendances externes
 
 - Aucune pour fonctionner : Pyodide (moteur Python, version 314.0.7) est dans le dossier
