@@ -39,6 +39,13 @@ Avant de publier, vérifiez que chaque solution passe bien ses tests :
 - « Vérifier » ne compte un essai que si le programme a changé : la solution, proposée après trois essais ratés, ne s'obtient
   pas en cliquant trois fois.
 
+## Parcours Première (enrichi le 23 décembre 2026)
+
+- 6 chapitres, 82 étapes. Les chapitres 1 à 3 gardent leurs étapes d'origine, suivies d'étapes plus exigeantes.
+- Chapitres 4 à 6 : dérivation et méthode de Newton, exponentielle (Euler) et π (Archimède), variables aléatoires. Ils suivent les
+  exemples d'algorithmes du programme de spécialité (BO du 2 avril 2026).
+- Dans les parcours SNT, Première et Terminale, les indices ne donnent plus la ligne à écrire.
+
 ## Livret et guides
 
 `documents/livret-eleve.pdf` et `documents/guide-prise-en-main.pdf` sont produits hors du dépôt par `genmue.js`, à partir du

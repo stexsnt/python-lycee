@@ -193,7 +193,8 @@ label.btn { margin-top: 0; }
 .retour-qcm { min-height: 1.6em; margin-top: .8rem; color: var(--corail); font-weight: 700; }
 .lignes { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 6px; }
 .lignes li { display: flex; align-items: stretch; gap: 6px; }
-.lignes pre.code { flex: 1; margin: 0; padding: 10px 14px; border-radius: 10px; }
+.lignes pre.code { flex: 1; margin: 0; padding: 10px 14px; border-radius: 10px; min-width: 0; overflow-x: auto; }
+.lignes li { min-width: 0; }
 .fleches { display: flex; gap: 4px; }
 .fleches button { width: 2.75rem; border: 2px solid var(--encre2); border-radius: 10px; background: var(--carte); color: var(--encre); font-size: 1.1rem; cursor: pointer; }
 .fleches button:disabled { opacity: .3; cursor: default; }
