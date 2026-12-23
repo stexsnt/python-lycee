@@ -9,6 +9,9 @@ const BAC_DEPART = `# Bac à sable : écris ce que tu veux, rien n'est noté.\np
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/* Racines carrées à la française : « √2 » ou « √(a + b) » devient un radical dont la barre couvre toute l'expression. */
+const racines = s => String(s).replace(/√(?:\(((?:[^()]|\([^()]*\))*)\)|([\d,]+|[a-z]))/g, (_, a, b) => `<span class="rac"><span class="rac-sous">${a || b}</span></span>`);
+const hr = s => racines(h(s));
 const aujourdhui = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /* ---------- État enregistré dans le navigateur ---------- */
@@ -259,7 +262,7 @@ async function verifier(e, code, cons) {
     }
     r.appels.forEach((a, k) => {
       const [expr, , libelle] = t.appels[k]; ok = ok && a.ok;
-      if (libelle) lignes.push({ ok: a.ok, txt: h(libelle) + (a.erreur ? " : erreur pendant le test." : ""), plus: a.erreur ? blocErreur(a.erreur) : "" });
+      if (libelle) lignes.push({ ok: a.ok, txt: hr(libelle) + (a.erreur ? " : erreur pendant le test." : ""), plus: a.erreur ? blocErreur(a.erreur) : "" });
       else if (a.erreur) lignes.push({ ok: false, txt: `<code>${h(expr)}</code> provoque une erreur.`, plus: blocErreur(a.erreur) });
       else lignes.push({ ok: a.ok, txt: `<code>${h(expr)}</code> doit valoir <code>${h(a.attendu)}</code>` + (a.ok ? "" : `, mais vaut <code>${h(a.obtenu)}</code>${a.obtenu === "None" ? " (as-tu oublié return ?)" : ""}`) });
     });
@@ -395,12 +398,12 @@ function bandeauSucces(z, c, i, etoiles, expl) {
   const b = document.createElement("div"); b.className = "succes"; b.setAttribute("role", "status");
   const suite = { ameliore: `<span class="gain">Étoiles améliorées</span>`, inchange: `<span class="muet">Déjà validé auparavant</span>`,
     attendre: `<p>Tes étoiles ne changent pas aujourd'hui : refaire tout de suite, c'est recopier. Reviens un autre jour et réussis sans aide pour en gagner.</p>` }[etat];
-  b.innerHTML = `<div><strong>Réussi ${etoilesHtml(total)}</strong>${gain ? `<span class="gain">+${gain} XP${double ? " (défi du jour, points doublés)" : ""}</span>` : suite}${expl ? `<p>${h(expl)}</p>` : ""}</div><a class="btn" href="${suivant(c, i)}">${c.id === "defis" ? "Retour aux défis" : "Continuer"}</a>`;
+  b.innerHTML = `<div><strong>Réussi ${etoilesHtml(total)}</strong>${gain ? `<span class="gain">+${gain} XP${double ? " (défi du jour, points doublés)" : ""}</span>` : suite}${expl ? `<p>${hr(expl)}</p>` : ""}</div><a class="btn" href="${suivant(c, i)}">${c.id === "defis" ? "Retour aux défis" : "Continuer"}</a>`;
   z.appendChild(b); $("a", b).focus({ preventScroll: true }); b.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 function etapeLecon(z, c, i, e) {
-  z.innerHTML = `<h1>${h(e.titre)}</h1><div class="prose">${e.texte}</div>${e.code ? `<div class="essai"><p class="essai-titre">À toi d'essayer</p><div class="ed-hote"></div><div class="actions"><button class="btn secondaire" id="run">Exécuter</button><button class="btn secondaire" id="pap">Pas à pas</button></div><div class="cons"></div></div>` : ""}<div class="actions fin"><button class="btn" id="compris">${S.faits[idEtape(c, i)] ? "Continuer" : "J'ai compris, continuer"}</button></div>`;
+  z.innerHTML = `<h1>${h(e.titre)}</h1><div class="prose">${racines(e.texte)}</div>${e.code ? `<div class="essai"><p class="essai-titre">À toi d'essayer</p><div class="ed-hote"></div><div class="actions"><button class="btn secondaire" id="run">Exécuter</button><button class="btn secondaire" id="pap">Pas à pas</button></div><div class="cons"></div></div>` : ""}<div class="actions fin"><button class="btn" id="compris">${S.faits[idEtape(c, i)] ? "Continuer" : "J'ai compris, continuer"}</button></div>`;
   if (e.code) {
     const ed = editeur(e.code, { min: 3, onRun: () => go() }), cons = $(".cons", z);
     $(".ed-hote", z).appendChild(ed.el);
@@ -413,7 +416,7 @@ function etapeLecon(z, c, i, e) {
 
 function etapeQcm(z, c, i, e) {
   let essais = 0, fini = false;
-  z.innerHTML = `<h1>${h(e.q)}</h1>${e.code ? blocCode(e.code) : ""}<div class="choix">${e.choix.map((x, k) => `<button data-k="${k}">${h(x)}</button>`).join("")}</div><div class="retour-qcm" aria-live="polite"></div>`;
+  z.innerHTML = `<h1>${hr(e.q)}</h1>${e.code ? blocCode(e.code) : ""}<div class="choix">${e.choix.map((x, k) => `<button data-k="${k}">${h(x)}</button>`).join("")}</div><div class="retour-qcm" aria-live="polite"></div>`;
   $$(".choix button", z).forEach(b => b.onclick = () => {
     if (fini) return; essais++;
     if (+b.dataset.k === e.bon) {
@@ -474,7 +477,7 @@ function etapeCode(z, c, i, e) {
   // Exercice déjà validé sans toutes ses étoiles : un autre jour, on repart du code de départ.
   const deja0 = S.faits[id], ancien = S.codes[id], aRefaire = deja0 && deja0.e < 3, repart = aRefaire && deja0.j !== aujourdhui();
   z.innerHTML = `<div class="duo">
-    <div class="enonce"><h1>${h(e.titre)}</h1><p class="difficulte">Difficulté ${"●".repeat(e.d || 1)}<span class="vide">${"●".repeat(3 - (e.d || 1))}</span><span class="sr"> ${e.d || 1} sur 3</span></p><div class="prose">${e.enonce}</div>${!aRefaire ? "" : `<div class="indice refaire"><strong>Déjà validé ${etoilesHtml(deja0.e)}</strong> ${repart ? `Pour gagner des étoiles, réécris ton programme de mémoire, sans indice, et réussis du premier coup.${ancien !== undefined ? ` <button class="btn lien" id="ancien">Revoir mon dernier programme</button>` : ""}` : "Tu pourras améliorer tes étoiles un autre jour, en réécrivant ton programme de mémoire."}</div>`}<div class="indices" aria-live="polite"></div></div>
+    <div class="enonce"><h1>${h(e.titre)}</h1><p class="difficulte">Difficulté ${"●".repeat(e.d || 1)}<span class="vide">${"●".repeat(3 - (e.d || 1))}</span><span class="sr"> ${e.d || 1} sur 3</span></p><div class="prose">${racines(e.enonce)}</div>${!aRefaire ? "" : `<div class="indice refaire"><strong>Déjà validé ${etoilesHtml(deja0.e)}</strong> ${repart ? `Pour gagner des étoiles, réécris ton programme de mémoire, sans indice, et réussis du premier coup.${ancien !== undefined ? ` <button class="btn lien" id="ancien">Revoir mon dernier programme</button>` : ""}` : "Tu pourras améliorer tes étoiles un autre jour, en réécrivant ton programme de mémoire."}</div>`}<div class="indices" aria-live="polite"></div></div>
     <div class="atelier">
       <div class="ed-hote"></div>
       <div class="actions"><button class="btn" id="verif">Vérifier</button><button class="btn secondaire" id="run">Exécuter</button><button class="btn secondaire" id="pap">Pas à pas</button><button class="btn lien" id="indice">${e.indices && e.indices.length ? "Un indice" : ""}</button><button class="btn lien" id="raz">Recommencer</button><button class="btn lien" id="sol" hidden>Voir une solution</button></div>
@@ -489,7 +492,7 @@ function etapeCode(z, c, i, e) {
   $("#pap", z).onclick = async () => { tests.innerHTML = ""; await pasAPas(ed.valeur(), cons); };
   $("#indice", z).onclick = () => {
     if (indices >= e.indices.length) return;
-    $(".indices", z).insertAdjacentHTML("beforeend", `<p class="indice"><strong>Indice ${indices + 1}.</strong> ${h(e.indices[indices])}</p>`); indices++;
+    $(".indices", z).insertAdjacentHTML("beforeend", `<p class="indice"><strong>Indice ${indices + 1}.</strong> ${hr(e.indices[indices])}</p>`); indices++;
     if (indices >= e.indices.length) $("#indice", z).hidden = true; else $("#indice", z).textContent = "Un autre indice";
   };
   $("#raz", z).onclick = () => { ed.fixer(e.depart); ed.focus(); };

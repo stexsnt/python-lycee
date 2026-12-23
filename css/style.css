@@ -361,3 +361,11 @@ dialog.projection form { margin-top: 1.2rem; }
 /* ----- Lien vers le livret de l'élève, sous les boutons de l'accueil ----- */
 .livret-lien { margin: 1.4rem 0 0; font-size: .95rem; color: var(--encre2); max-width: 34rem; font-family: var(--ui, var(--texte)); }
 .livret-lien a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
+
+/* Racine carrée : barre horizontale au-dessus de tout le radicande, comme en France */
+.rac { white-space: nowrap; padding-left: .6em; }
+/* Le radical est dessiné (et non pris dans la police) pour que son trait rejoigne exactement la barre. */
+.rac-sous { position: relative; display: inline-block; line-height: 1.1; border-top: .07em solid currentColor; padding: .08em .1em 0 .05em; }
+.rac-sous::before { content: ""; content: "" / "√"; position: absolute; left: -.6em; width: .6em; top: -.07em; bottom: -.14em; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 63L13 55L28 81L53 0H60V5H58.5L33 100H28L7 62L2 66Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 63L13 55L28 81L53 0H60V5H58.5L33 100H28L7 62L2 66Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
