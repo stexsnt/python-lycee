@@ -52,6 +52,13 @@ Avant de publier, vérifiez que chaque solution passe bien ses tests :
 - Chapitres 4 et 5 : valeurs approchées et logarithme (Brouncker, Briggs) ; loi binomiale et grands nombres (Galton,
   surréservation, échantillons). Les algorithmes sont cités par les programmes de 2019 et de la rentrée 2027.
 
+## Parcours IA & Informatique (ajouté le 23 décembre 2026)
+
+- 6 chapitres (`i1` à `i6`), 50 étapes, en complément de Synapse 2027 : chaque chapitre rappelle la notion, renvoie au chapitre
+  de Synapse (`SYNAPSE(id, titre)` en tête de `js/contenu.js`) et propose d'autres exemples que lui.
+- Le projet de programme n'exige pas d'écrire un programme complet : tous les exercices partent d'un code à compléter ou à modifier.
+- Le parcours SNT (`n1` à `n4`) reste à côté jusqu'à l'été 2027, puis sera retiré.
+
 ## Livret et guides
 
 `documents/livret-eleve.pdf` et `documents/guide-prise-en-main.pdf` sont produits hors du dépôt par `genmue.js`, à partir du

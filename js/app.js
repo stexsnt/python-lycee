@@ -51,6 +51,7 @@ const BADGES = [
   { id: "defis", nom: "Dompteur", desc: "Réussir tous les défis", si: () => avancement(DEFIS).fini },
   { id: "seconde", nom: "Parcours Seconde", desc: "Terminer tous les chapitres de Seconde", si: () => parcoursFini("seconde") },
   { id: "snt", nom: "Parcours SNT", desc: "Terminer tous les chapitres de SNT", si: () => parcoursFini("snt") },
+  { id: "ia", nom: "Parcours IA & Informatique", desc: "Terminer tous les chapitres du parcours IA & Informatique", si: () => parcoursFini("ia") },
   { id: "premiere", nom: "Parcours Première", desc: "Terminer tous les chapitres de Première", si: () => parcoursFini("premiere") },
   { id: "terminale", nom: "Parcours Terminale", desc: "Terminer tous les chapitres de Terminale", si: () => parcoursFini("terminale") },
 ];
