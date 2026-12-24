@@ -16,7 +16,10 @@
                  depend?:{ variable: [noms] }     la variable doit être calculée à partir de ces noms,
                  caches?:[...]                    tests supplémentaires non montrés dans l'énoncé :
                                                   listes de saisies, ou appels de fonction ; le résultat
-                                                  attendu est celui de la solution }
+                                                  attendu est celui de la solution
+                 bug?: n                          chasse au bug : le programme de départ est faux, et l'élève
+                                                  ne doit pas changer plus de n lignes
+                 sansFin?: true                   le programme de départ ne s'arrête pas (les tests ne le lancent pas) }
 
    Où ajouter une étape : à la fin d'un chapitre, sans rien de plus. Pour l'insérer AU MILIEU, lui donner
    « numero: n », où n est le premier numéro libre (le nombre d'étapes du chapitre avant l'ajout,
@@ -77,6 +80,12 @@ const PARCOURS = [
         solution: `print(7 ** 2026 % 10)\nprint(2 ** 2026 % 10)`,
         tests: [{ sortie: "9\n4" }], requis: ["**", "%"],
         indices: ["Quel est le reste de la division de 2026 par 10 ? Et celui de 1347 par 10 ? Que remarques-tu ?", "La puissance se calcule avec **, et ce calcul est prioritaire sur les autres."] },
+      { t: "code", titre: "Le ticket muet", bug: 1, requis: ["*","3","1.5"], d: 1,
+        enonce: `<p>Ce programme doit afficher le prix du goûter : 3 paquets de biscuits à 2 € et 4 jus à 1,50 €, soit 12 €.</p><p class="constat"><strong>Ce qu'on observe.</strong> Il recopie le calcul au lieu de le faire.</p>`,
+        depart: `print("Prix du goûter :")\nprint("3 * 2 + 4 * 1.5")`,
+        solution: `print("Prix du goûter :")\nprint(3 * 2 + 4 * 1.5)`,
+        tests: [{"sortie":"Prix du goûter :\n12.0"}],
+        indices: ["À quoi servent les guillemets dans print ?","Laquelle des deux lignes doit rester un texte ? Laquelle doit être calculée ?"] }
     ]
   },
   {
@@ -127,6 +136,12 @@ const PARCOURS = [
         tests: [{ appels: [["duree", "1.6"], ["moyenne", "15"]] }],
         depend: { duree: ["distance", "aller", "retour"], moyenne: ["distance", "duree"] },
         indices: ["Une durée s'obtient en divisant la distance par la vitesse. Il y a deux durées à additionner.", "La vitesse moyenne est la distance totale divisée par la durée totale. Ce n'est pas la moyenne des deux vitesses : Léa roule plus longtemps à la vitesse la plus faible."] },
+      { t: "code", titre: "Le papier cadeau oublié", bug: 1, requis: ["45","6","3"], interdit: ["17"], d: 2,
+        enonce: `<p>Trois amis se partagent un cadeau à 45 € et son papier à 6 €. Chacun doit payer 17 €.</p><p class="constat"><strong>Ce qu'on observe.</strong> Le programme annonce 15 € par personne. Aucun calcul n'est faux, pourtant.</p>`,
+        depart: `prix = 45\npersonnes = 3\npart = prix / personnes\nprix = prix + 6\nprint("Chacun paie", part, "euros")`,
+        solution: `prix = 45\npersonnes = 3\nprix = prix + 6\npart = prix / personnes\nprint("Chacun paie", part, "euros")`,
+        tests: [{"sortie":"Chacun paie 17.0 euros"}],
+        indices: ["Lance le pas à pas : que vaut part quand le prix du papier est ajouté ?","Si prix change après le calcul de part, est-ce que part change aussi ?"] }
     ]
   },
   {
@@ -179,6 +194,12 @@ const PARCOURS = [
         solution: `a = float(input("a = "))\nb = float(input("b = "))\nc = float(input("c = "))\nprint((c - b) / a)`,
         tests: [{ entrees: ["2", "3", "11"], sortie: "4.0" }, { entrees: ["4", "1", "-9"], sortie: "-2.5" }],
         indices: ["Résous d'abord l'équation sur papier, avec les lettres : x = …", "Vérifie les parenthèses : Python fait les divisions avant les soustractions."] },
+      { t: "code", titre: "Un distributeur bizarre", bug: 1, caches: [["20"],["59"],["200"],["5"]], d: 1,
+        enonce: `<p>Un distributeur donne le plus possible de billets de 20 €, puis annonce ce qu'il reste. Pour 130 €, il doit donner 6 billets de 20 € et annoncer 10 €.</p><p class="constat"><strong>Ce qu'on observe.</strong> Pour 130 €, il annonce 6.5 billets.</p>`,
+        depart: `montant = int(input("Montant : "))\nbillets = montant / 20\nreste = montant % 20\nprint("Billets de 20 :", billets)\nprint("Reste :", reste)`,
+        solution: `montant = int(input("Montant : "))\nbillets = montant // 20\nreste = montant % 20\nprint("Billets de 20 :", billets)\nprint("Reste :", reste)`,
+        tests: [{"entrees":["130"],"sortie":"Billets de 20 : 6\nReste : 10"},{"entrees":["80"],"sortie":"Billets de 20 : 4\nReste : 0"}],
+        indices: ["Un nombre de billets peut-il être un nombre à virgule ?","Python a deux divisions : laquelle donne le quotient entier ?"] }
     ]
   },
   {
@@ -246,6 +267,18 @@ const PARCOURS = [
         solution: `jour = int(input("Jour : "))\nmois = int(input("Mois : "))\nif mois == 2:\n    dernier = 28\nelif mois == 4 or mois == 6 or mois == 9 or mois == 11:\n    dernier = 30\nelse:\n    dernier = 31\nif jour < dernier:\n    jour = jour + 1\nelse:\n    jour = 1\n    mois = mois + 1\n    if mois == 13:\n        mois = 1\nprint(jour, mois)`,
         tests: [{ entrees: ["15", "8"], sortie: "16 8" }, { entrees: ["30", "4"], sortie: "1 5" }, { entrees: ["28", "2"], sortie: "1 3" }, { entrees: ["31", "12"], sortie: "1 1" }],
         indices: ["Procède en deux temps : d'abord trouver le dernier jour du mois, ensuite calculer le lendemain.", "Attention à l'écriture : mois == 4 or mois == 6. Python n'accepte pas « mois == 4 or 6 » dans ce sens.", "N'oublie pas le 31 décembre."] },
+      { t: "code", titre: "Le tarif du car", bug: 4, caches: [["5"],["6"],["20"],["21"],["0"]], d: 2,
+        enonce: `<p>Un trajet en car coûte 1 € jusqu'à 5 km, 3 € au-delà de 5 km et 5 € au-delà de 20 km.</p><p class="constat"><strong>Ce qu'on observe.</strong> Pour 30 km, le programme affiche 3. Le tarif à 5 € n'apparaît jamais, quelle que soit la distance.</p>`,
+        depart: `distance = int(input("Distance en km : "))\nif distance > 5:\n    tarif = 3\nelif distance > 20:\n    tarif = 5\nelse:\n    tarif = 1\nprint(tarif)`,
+        solution: `distance = int(input("Distance en km : "))\nif distance > 20:\n    tarif = 5\nelif distance > 5:\n    tarif = 3\nelse:\n    tarif = 1\nprint(tarif)`,
+        tests: [{"entrees":["30"],"sortie":"5"},{"entrees":["12"],"sortie":"3"},{"entrees":["4"],"sortie":"1"}],
+        indices: ["Avec 30, quelle est la première condition vraie ? Que fait Python des suivantes ?","Dans quel ordre faut-il ranger les conditions, de la plus exigeante à la moins exigeante, ou l'inverse ?"] },
+      { t: "code", titre: "L'ascenseur imprudent", bug: 1, caches: [["630","8"],["631","8"],["630","9"],["900","12"]], d: 2,
+        enonce: `<p>Un ascenseur part si le poids ne dépasse pas 630 kg <strong>et</strong> s'il n'y a pas plus de 8 personnes. Sinon, il affiche « surcharge ». On saisit le poids, puis le nombre de personnes.</p><p class="constat"><strong>Ce qu'on observe.</strong> Avec 800 kg et 7 personnes, il affiche « départ ».</p>`,
+        depart: `poids = int(input("Poids total : "))\npersonnes = int(input("Personnes : "))\nif poids <= 630 or personnes <= 8:\n    print("départ")\nelse:\n    print("surcharge")`,
+        solution: `poids = int(input("Poids total : "))\npersonnes = int(input("Personnes : "))\nif poids <= 630 and personnes <= 8:\n    print("départ")\nelse:\n    print("surcharge")`,
+        tests: [{"entrees":["800","7"],"sortie":"surcharge"},{"entrees":["500","6"],"sortie":"départ"},{"entrees":["600","10"],"sortie":"surcharge"}],
+        indices: ["Avec 800 et 7, laquelle des deux comparaisons est vraie ?","Combien de comparaisons vraies suffisent avec or ? Et avec and ?"] }
     ]
   },
   {
@@ -316,6 +349,18 @@ const PARCOURS = [
         tests: [{ entrees: ["1"], sortie: "0" }, { entrees: ["5"], sortie: "15" }, { entrees: ["10"], sortie: "69" }],
         requis: ["for"],
         indices: ["Il faut examiner tous les couples (x ; y) : une boucle pour x, et dedans une boucle pour y.", "Un compteur démarre à 0, avant les deux boucles. Le test se place dans la boucle intérieure."] },
+      { t: "code", titre: "La tirelire percée", bug: 2, requis: ["for"], caches: [["1"],["10"],["30"]], d: 2,
+        enonce: `<p>Tu mets 1 € dans une tirelire la première semaine, 2 € la deuxième, 3 € la troisième, et ainsi de suite. Le programme doit afficher la somme totale : 10 € au bout de 4 semaines, 1378 € au bout de 52.</p><p class="constat"><strong>Ce qu'on observe.</strong> Au bout de 52 semaines, il affiche 52.</p>`,
+        depart: `n = int(input("Nombre de semaines : "))\nfor semaine in range(1, n + 1):\n    total = 0\n    total = total + semaine\nprint(total)`,
+        solution: `n = int(input("Nombre de semaines : "))\ntotal = 0\nfor semaine in range(1, n + 1):\n    total = total + semaine\nprint(total)`,
+        tests: [{"entrees":["4"],"sortie":"10"},{"entrees":["52"],"sortie":"1378"}],
+        indices: ["Regarde la variable total dans le pas à pas : que lui arrive-t-il au début de chaque tour ?","Quelle ligne ne doit être exécutée qu'une seule fois ?"] },
+      { t: "code", titre: "Une marche en moins", bug: 1, requis: ["for"], caches: [["1"],["2"],["20"]], d: 1,
+        enonce: `<p>Un escalier de cubes a 1 cube dans la première colonne, 2 dans la deuxième, et n dans la dernière. Le programme doit afficher le nombre de cubes : 10 pour 4 marches.</p><p class="constat"><strong>Ce qu'on observe.</strong> Pour 4 marches, il en trouve 6.</p>`,
+        depart: `n = int(input("Nombre de marches : "))\ncubes = 0\nfor k in range(1, n):\n    cubes = cubes + k\nprint(cubes)`,
+        solution: `n = int(input("Nombre de marches : "))\ncubes = 0\nfor k in range(1, n + 1):\n    cubes = cubes + k\nprint(cubes)`,
+        tests: [{"entrees":["4"],"sortie":"10"},{"entrees":["7"],"sortie":"28"}],
+        indices: ["Pour n = 4, écris les valeurs que prend k. Laquelle manque ?","range(a, b) va-t-il jusqu'à b ?"] }
     ]
   },
   {
@@ -380,6 +425,18 @@ const PARCOURS = [
         tests: [{ entrees: ["1234"], sortie: "4321" }, { entrees: ["120"], sortie: "21" }],
         requis: ["while", "%"], interdit: ["str"],
         indices: ["Le dernier chiffre de n est le reste de sa division par 10. Le quotient donne le nombre sans ce chiffre.", "Pour ajouter le chiffre 3 à droite de 54, on calcule 10 × 54 + 3."] },
+      { t: "code", titre: "La balle qui ne s'arrête pas", bug: 1, sansFin: true, requis: ["while"], caches: [["10"],["11"],["500"],["1"]], d: 2,
+        enonce: `<p>On lâche une balle. À chaque rebond, elle remonte à 60 % de la hauteur précédente. Le programme compte les rebonds jusqu'à ce que la hauteur ne dépasse plus 10 cm : 6 rebonds si on la lâche de 200 cm.</p><p class="constat"><strong>Ce qu'on observe.</strong> Il ne s'arrête jamais : Python finit par l'interrompre.</p>`,
+        depart: `hauteur = float(input("Hauteur de départ en cm : "))\nrebonds = 0\nwhile hauteur > 10:\n    rebonds = rebonds + 1\nhauteur = hauteur * 0.6\nprint(rebonds)`,
+        solution: `hauteur = float(input("Hauteur de départ en cm : "))\nrebonds = 0\nwhile hauteur > 10:\n    rebonds = rebonds + 1\n    hauteur = hauteur * 0.6\nprint(rebonds)`,
+        tests: [{"entrees":["200"],"sortie":"6"},{"entrees":["100"],"sortie":"5"}],
+        indices: ["Dans le pas à pas, quelles lignes sont répétées ?","Pour sortir de la boucle, quelle variable doit changer ? Change-t-elle à chaque tour ?"] },
+      { t: "code", titre: "Une seconde de trop", bug: 1, requis: ["while"], caches: [["12"],["1"],["0"],["25"],["240"]], d: 2,
+        enonce: `<p>Une connexion télécharge 12 Mo par seconde. Le programme donne le nombre de secondes nécessaires pour un fichier dont on saisit la taille en Mo : 9 pour 100 Mo, 10 pour 120 Mo.</p><p class="constat"><strong>Ce qu'on observe.</strong> Avec 100, tout va bien. Avec 120, il affiche 11.</p>`,
+        depart: `taille = int(input("Taille en Mo : "))\nsecondes = 0\nwhile taille >= 0:\n    taille = taille - 12\n    secondes = secondes + 1\nprint(secondes)`,
+        solution: `taille = int(input("Taille en Mo : "))\nsecondes = 0\nwhile taille > 0:\n    taille = taille - 12\n    secondes = secondes + 1\nprint(secondes)`,
+        tests: [{"entrees":["100"],"sortie":"9"},{"entrees":["120"],"sortie":"10"}],
+        indices: ["Qu'ont de particulier 120, 240 ou 12, que 100 n'a pas ?","Au moment où taille vaut exactement 0, reste-t-il quelque chose à télécharger ?"] }
     ]
   },
   {
@@ -440,6 +497,18 @@ const PARCOURS = [
         solution: `def image(m, p, x):\n    return m * x + p\n\ndef antecedent(m, p, y):\n    if m == 0:\n        return "pas unique"\n    return (y - p) / m`,
         tests: [{ appels: [["image(2, 3, 5)", "13"], ["antecedent(2, 3, 13)", "5.0"], ["antecedent(0, 3, 4)", "'pas unique'"]] }],
         indices: ["Chercher l'antécédent de y, c'est résoudre mx + p = y.", "Traite d'abord le cas m = 0 : sinon, Python s'arrête sur une division par zéro."] },
+      { t: "code", titre: "La fonction qui ne rend rien", bug: 1, requis: ["return"], caches: ["prix_ttc(0)","prix_ttc(250)","prix_ttc(5) * 2"], d: 1,
+        enonce: `<p>La fonction <code>prix_ttc</code> ajoute 20 % de taxe à un prix. On veut l'utiliser dans un calcul : le total de deux articles à 10 € et 5 € hors taxe doit être 18 €.</p><p class="constat"><strong>Ce qu'on observe.</strong> Les deux prix s'affichent, puis Python s'arrête sur une erreur à la dernière ligne : il ne peut pas ajouter deux <code>None</code>.</p>`,
+        depart: `def prix_ttc(prix_ht):\n    ttc = prix_ht * 1.2\n    print(ttc)\n\ntotal = prix_ttc(10) + prix_ttc(5)\nprint("Total :", total)`,
+        solution: `def prix_ttc(prix_ht):\n    ttc = prix_ht * 1.2\n    return ttc\n\ntotal = prix_ttc(10) + prix_ttc(5)\nprint("Total :", total)`,
+        tests: [{"sortie":"Total : 18.0","appels":[["prix_ttc(100)","120"]]}],
+        indices: ["Quelle différence y a-t-il entre afficher un résultat et le rendre utilisable ailleurs ?","Que vaut l'appel d'une fonction qui n'a pas de return ?"] },
+      { t: "code", titre: "Trop pressée de répondre", bug: 2, requis: ["return","for"], caches: ["payable(11)","payable(1)","payable(14)","payable(5)","payable(3)"], d: 3,
+        enonce: `<p>À la fête du lycée, on paie avec des tickets de 3 € et de 5 €. <code>payable(n)</code> doit dire si l'on peut payer exactement n euros. Pour chaque nombre k de tickets de 5 €, elle regarde si le reste se paie en tickets de 3 €.</p><p class="constat"><strong>Ce qu'on observe.</strong> <code>payable(8)</code> vaut <code>False</code>, alors que 8 = 5 + 3.</p>`,
+        depart: `def payable(n):\n    for k in range(n // 5 + 1):\n        if (n - 5 * k) % 3 == 0:\n            return True\n        else:\n            return False\n\nprint(payable(8))`,
+        solution: `def payable(n):\n    for k in range(n // 5 + 1):\n        if (n - 5 * k) % 3 == 0:\n            return True\n    return False\n\nprint(payable(8))`,
+        tests: [{"appels":[["payable(8)","True"],["payable(10)","True"],["payable(9)","True"],["payable(7)","False"],["payable(4)","False"]]}],
+        indices: ["Avec n = 8, combien de tours la boucle fait-elle avant de répondre ?","Une seule solution suffit pour répondre oui. À quel moment peut-on être sûr que la réponse est non ?","Dans le pas à pas, repère quand la fonction renvoie sa réponse : k a-t-il pris toutes ses valeurs ?"] }
     ]
   },
   {
@@ -509,6 +578,18 @@ const PARCOURS = [
         tests: [{ appels: [["sigle('sciences de la vie')", "'SDLV'"], ["sigle('petites et moyennes entreprises')", "'PEME'"]] }],
         interdit: ["split"],
         indices: ["Une initiale est la première lettre de la phrase, ou une lettre placée juste après une espace.", "Parcours les indices. Quand phrase[i] est une espace, quelle lettre faut-il garder ?"] },
+      { t: "code", titre: "Hors du mot", bug: 1, caches: ["surnom(\"Noé\")","surnom(\"Al\")","surnom(\"Maximilien\")"], d: 1,
+        enonce: `<p><code>surnom</code> fabrique un surnom avec la première et la dernière lettre d'un prénom : <code>surnom("Lina")</code> doit valoir <code>"La"</code>.</p><p class="constat"><strong>Ce qu'on observe.</strong> Python s'arrête : <code>IndexError</code>, l'indice est hors du texte.</p>`,
+        depart: `def surnom(prenom):\n    return prenom[0] + prenom[len(prenom)]\n\nprint(surnom("Lina"))`,
+        solution: `def surnom(prenom):\n    return prenom[0] + prenom[-1]\n\nprint(surnom("Lina"))`,
+        tests: [{"appels":[["surnom(\"Lina\")","\"La\""],["surnom(\"Sacha\")","\"Sa\""]]}],
+        indices: ["« Lina » a 4 lettres. Quels sont leurs numéros ?","Quel est le numéro de la dernière lettre d'un mot de n lettres ? Existe-t-il une écriture plus courte ?"] },
+      { t: "code", titre: "Toutes les lettres comptent", bug: 1, caches: ["nb_gc(\"\")","nb_gc(\"CCCC\")","nb_gc(\"ATATAT\")","nb_gc(\"GATTACA\")"], d: 2,
+        enonce: `<p>Un brin d'ADN est écrit avec les lettres A, C, G et T. <code>nb_gc</code> compte les lettres G et C : <code>nb_gc("GATC")</code> doit valoir 2.</p><p class="constat"><strong>Ce qu'on observe.</strong> <code>nb_gc("GATC")</code> vaut 4 : toutes les lettres sont comptées.</p>`,
+        depart: `def nb_gc(brin):\n    n = 0\n    for base in brin:\n        if base == "G" or "C":\n            n = n + 1\n    return n\n\nprint(nb_gc("GATC"))`,
+        solution: `def nb_gc(brin):\n    n = 0\n    for base in brin:\n        if base == "G" or base == "C":\n            n = n + 1\n    return n\n\nprint(nb_gc("GATC"))`,
+        tests: [{"appels":[["nb_gc(\"GATC\")","2"],["nb_gc(\"AAT\")","0"],["nb_gc(\"GGCA\")","3"]]}],
+        indices: ["De chaque côté de or, il faut une condition complète. Est-ce le cas ici ?","En français, on dit « si la base est G ou C ». Python, lui, lit deux conditions séparées : que vaut la seconde ?"] }
     ]
   },
   {
@@ -561,6 +642,12 @@ const PARCOURS = [
         tests: [{ appels: [["premier_rang(0.5, 0.1)", "4"], ["premier_rang(0.8, 0.5)", "4"], ["premier_rang(0.5, 2)", "0"]] }],
         requis: ["while"],
         indices: ["On avance tant que q ** n n'est pas encore strictement inférieur à s.", "Le contraire de « strictement inférieur » est « supérieur ou égal »."] },
+      { t: "code", titre: "Dix fois un dixième", bug: 2, sansFin: true, requis: ["while"], caches: ["nb_morceaux(0.3)","nb_morceaux(0.7)","nb_morceaux(4)","nb_morceaux(0)"], d: 3,
+        enonce: `<p>On coupe un ruban en morceaux de 0,1 m. <code>nb_morceaux(longueur)</code> avance de 0,1 en 0,1 et compte : 10 morceaux pour 1 m, 25 pour 2,5 m. La longueur a au plus un chiffre après la virgule.</p><p class="constat"><strong>Ce qu'on observe.</strong> <code>nb_morceaux(1)</code> ne s'arrête jamais. Et si l'on remplace <code>!=</code> par <code>&lt;</code>, on trouve 11 morceaux !</p>`,
+        depart: `def nb_morceaux(longueur):\n    x = 0\n    n = 0\n    while x != longueur:\n        x = x + 0.1\n        n = n + 1\n    return n\n\nprint(nb_morceaux(1))`,
+        solution: `def nb_morceaux(longueur):\n    x = 0\n    n = 0\n    while n / 10 < longueur:\n        x = x + 0.1\n        n = n + 1\n    return n\n\nprint(nb_morceaux(1))`,
+        tests: [{"appels":[["nb_morceaux(1)","10"],["nb_morceaux(2.5)","25"]]}],
+        indices: ["Fais afficher x à chaque tour, pendant une douzaine de tours : passe-t-il exactement par 1 ?","0,1 n'a pas d'écriture exacte en binaire : chaque addition ajoute une petite erreur. Quelle variable, elle, reste toujours exacte ?","Comment calculer la position à partir de n, sans additionner des dixièmes ?"] }
     ]
   },
   {
@@ -612,6 +699,12 @@ const PARCOURS = [
         solution: `from math import sqrt\n\ndef f(x):\n    return x ** 2\n\ndef longueur(n):\n    total = 0\n    for k in range(n):\n        x1 = k / n\n        x2 = (k + 1) / n\n        total = total + sqrt((x2 - x1) ** 2 + (f(x2) - f(x1)) ** 2)\n    return total`,
         tests: [{ appels: [["longueur(1)", "2 ** 0.5"], ["abs(longueur(1000) - 1.478943) < 0.00001", "True", "longueur(1000) est proche de 1,47894"]] }],
         indices: ["Le segment numéro k va du point d'abscisse k / n au point d'abscisse (k + 1) / n.", "La longueur d'un segment se calcule avec la formule de la distance entre deux points."] },
+      { t: "code", titre: "La rampe trop raide", bug: 1, caches: ["pente(0, 0, 4, 1)","pente(-1, 2, 3, -6)","pente(2, 5, 3, 5)"], d: 1,
+        enonce: `<p><code>pente(xa, ya, xb, yb)</code> donne le coefficient directeur de la droite (AB). Pour A(1 ; 2) et B(3 ; 8), il vaut 3.</p><p class="constat"><strong>Ce qu'on observe.</strong> Pour ces deux points, la fonction renvoie environ 6,33.</p>`,
+        depart: `def pente(xa, ya, xb, yb):\n    return yb - ya / xb - xa\n\nprint(pente(1, 2, 3, 8))`,
+        solution: `def pente(xa, ya, xb, yb):\n    return (yb - ya) / (xb - xa)\n\nprint(pente(1, 2, 3, 8))`,
+        tests: [{"appels":[["pente(1, 2, 3, 8)","3"],["pente(0, 5, 2, 1)","-2"]]}],
+        indices: ["Dans cette formule, quelle opération Python fait-il en premier ?","Sur papier, le trait de fraction regroupe les termes. Qu'est-ce qui joue ce rôle dans un programme ?"] }
     ]
   },
   {
@@ -676,6 +769,12 @@ const PARCOURS = [
           ["0 <= gagne_en_changeant(5) <= 1", "True", "La fréquence est comprise entre 0 et 1"],
           ["abs(gagne_en_changeant(20000) - 2 / 3) < 0.03", "True", "Sur 20 000 parties, la fréquence est proche de la probabilité de gagner"]] }],
         indices: ["Suppose que ton premier choix est la bonne porte. Que se passe-t-il si tu changes ?", "Suppose maintenant que ton premier choix est une porte vide. L'animateur ouvre l'autre porte vide : où est la voiture ?", "Il n'est donc pas nécessaire de simuler l'ouverture de la porte."] },
+      { t: "code", titre: "Un seul dé pour tous les lancers", bug: 2, requis: ["for","randint"], d: 2,
+        enonce: `<p><code>frequence_six(n)</code> simule n lancers d'un dé et renvoie la fréquence du 6. Pour un grand nombre de lancers, elle doit être proche de 1/6, soit environ 0,17.</p><p class="constat"><strong>Ce qu'on observe.</strong> Elle renvoie toujours 0.0 ou 1.0, jamais autre chose.</p>`,
+        depart: `from random import randint\n\ndef frequence_six(n):\n    six = 0\n    de = randint(1, 6)\n    for i in range(n):\n        if de == 6:\n            six = six + 1\n    return six / n\n\nprint(frequence_six(1000))`,
+        solution: `from random import randint\n\ndef frequence_six(n):\n    six = 0\n    for i in range(n):\n        de = randint(1, 6)\n        if de == 6:\n            six = six + 1\n    return six / n\n\nprint(frequence_six(1000))`,
+        tests: [{"appels":[["0.12 < frequence_six(4000) < 0.22","True","La fréquence sur 4 000 lancers est proche de 1/6"],["len({frequence_six(500) for k in range(8)}) > 2","True","Plusieurs simulations donnent des fréquences différentes"]]}],
+        indices: ["Combien de fois le dé est-il lancé pendant un appel de la fonction ?","Qu'est-ce qui doit être refait à chaque tour de boucle ?"] }
     ]
   }]
 },
@@ -1241,6 +1340,18 @@ const PARCOURS = [
       { t: "ordre", q: "Remets en ordre ce programme qui additionne un élément sur deux : ceux d'indice 0, 2, 4… Il doit afficher 15.",
         lignes: ["L = [4, 9, 2, 7, 9]", "s = 0", "for i in range(len(L)):", "    if i % 2 == 0:", "        s = s + L[i]", "print(s)"], attendu: "15",
         expl: "Les indices pairs sont 0, 2 et 4 : on additionne 4, 2 et 9. Le test porte sur l'indice i, pas sur la valeur L[i]." },
+      { t: "code", titre: "Les zéros qui résistent", bug: 4, caches: ["sans_zero([])","sans_zero([0])","sans_zero([0, 0, 0, 0])","sans_zero([1, 2, 3])","sans_zero([0, 7, 0, 0, 7])"], d: 3,
+        enonce: `<p><code>sans_zero(L)</code> doit renvoyer la liste L sans ses zéros. <code>L.remove(x)</code> retire le premier élément égal à x.</p><p class="constat"><strong>Ce qu'on observe.</strong> <code>sans_zero([5, 0, 3, 0])</code> fonctionne, mais <code>sans_zero([0, 0, 3, 0])</code> renvoie <code>[3, 0]</code>.</p>`,
+        depart: `def sans_zero(L):\n    for x in L:\n        if x == 0:\n            L.remove(x)\n    return L\n\nprint(sans_zero([0, 0, 3, 0]))`,
+        solution: `def sans_zero(L):\n    return [x for x in L if x != 0]\n\nprint(sans_zero([0, 0, 3, 0]))`,
+        tests: [{"appels":[["sans_zero([0, 0, 3, 0])","[3]"],["sans_zero([5, 0, 3, 0])","[5, 3]"]]}],
+        indices: ["Déroule la boucle à la main sur [0, 0, 3, 0] : après le premier retrait, quel élément se trouve à l'indice 0 ? Lequel la boucle regarde-t-elle ensuite ?","Est-ce prudent de retirer des éléments d'une liste pendant qu'on la parcourt ?","Et si, au lieu de retirer les zéros, on construisait une nouvelle liste avec tout le reste ?"] },
+      { t: "code", titre: "Deux noms, une seule liste", bug: 2, caches: ["avec_bonus([0, 20])","avec_bonus([])"], d: 2,
+        enonce: `<p>Un professeur veut voir ses notes avant et après un point de bonus. <code>avec_bonus(notes)</code> renvoie une nouvelle liste, et l'ancienne ne doit pas changer.</p><p class="constat"><strong>Ce qu'on observe.</strong> Le programme affiche deux fois <code>[13, 10, 16]</code> : les notes de départ sont perdues.</p>`,
+        depart: `def avec_bonus(notes):\n    nouvelles = notes\n    for i in range(len(nouvelles)):\n        nouvelles[i] = nouvelles[i] + 1\n    return nouvelles\n\nnotes = [12, 9, 15]\napres = avec_bonus(notes)\nprint(notes)\nprint(apres)`,
+        solution: `def avec_bonus(notes):\n    nouvelles = list(notes)\n    for i in range(len(nouvelles)):\n        nouvelles[i] = nouvelles[i] + 1\n    return nouvelles\n\nnotes = [12, 9, 15]\napres = avec_bonus(notes)\nprint(notes)\nprint(apres)`,
+        tests: [{"sortie":"[12, 9, 15]\n[13, 10, 16]","appels":[["avec_bonus([8, 14])","[9, 15]"],["(lambda L: [avec_bonus(L), L])([1, 2])","[[2, 3], [1, 2]]","La liste donnée à la fonction ne change pas"]]}],
+        indices: ["Après nouvelles = notes, y a-t-il deux listes, ou deux noms pour la même liste ?","Comment obtenir une vraie copie ? Pense à list(...) ou à une liste en compréhension."] }
     ]
   },
   {
@@ -1349,6 +1460,18 @@ const PARCOURS = [
         tests: [{ appels: [["rattrapage(1000, 200, 300, 1.2)", "14"], ["rattrapage(1000, 10000, 1, 2)", "18"]] }],
         requis: ["while"],
         indices: ["Quelle est la nature de chacune des deux suites ? Leurs termes se calculent directement à partir de n.", "On avance d'un mois tant que le second n'a pas dépassé le premier."] },
+      { t: "code", titre: "Le rang décalé", bug: 2, requis: ["while"], caches: ["rang(5)","rang(1000)","rang(6.9)","rang(7)"], d: 2,
+        enonce: `<p>Soit u₀ = 5 et, pour tout entier naturel n, uₙ₊₁ = 1,2 × uₙ + 1. <code>rang(a)</code> renvoie le plus petit entier n tel que uₙ > a. Comme u₀ = 5 et u₁ = 7, <code>rang(4)</code> vaut 0 et <code>rang(6)</code> vaut 1.</p><p class="constat"><strong>Ce qu'on observe.</strong> <code>rang(4)</code> vaut 1 et <code>rang(6)</code> vaut 2.</p>`,
+        depart: `def rang(a):\n    u = 5\n    n = 1\n    while u <= a:\n        u = 1.2 * u + 1\n        n = n + 1\n    return n\n\nprint(rang(4), rang(6))`,
+        solution: `def rang(a):\n    u = 5\n    n = 0\n    while u <= a:\n        u = 1.2 * u + 1\n        n = n + 1\n    return n\n\nprint(rang(4), rang(6))`,
+        tests: [{"appels":[["rang(4)","0"],["rang(6)","1"],["rang(50)","10"]]}],
+        indices: ["Avant la boucle, quel terme de la suite u contient-elle ? Et quel est son rang ?","Écris dans un tableau les valeurs de n et de u au début de chaque tour : vont-elles ensemble ?"] },
+      { t: "code", titre: "Les abonnés qui disparaissent", bug: 3, caches: ["abonnes(0)","abonnes(5)","abonnes(20)"], d: 3,
+        enonce: `<p>Une ville a 100 abonnés, tous chez l'opérateur A. Chaque année, 20 % des abonnés de A passent chez B, et 30 % de ceux de B passent chez A. <code>abonnes(n)</code> renvoie le nombre d'abonnés de A et de B après n années. Leur total doit rester égal à 100.</p><p class="constat"><strong>Ce qu'on observe.</strong> Après un an, le programme donne 80 et 16 : quatre abonnés ont disparu.</p>`,
+        depart: `def abonnes(n):\n    a = 100\n    b = 0\n    for i in range(n):\n        a = 0.8 * a + 0.3 * b\n        b = 0.2 * a + 0.7 * b\n    return a, b\n\nprint(abonnes(1))`,
+        solution: `def abonnes(n):\n    a = 100\n    b = 0\n    for i in range(n):\n        a, b = 0.8 * a + 0.3 * b, 0.2 * a + 0.7 * b\n    return a, b\n\nprint(abonnes(1))`,
+        tests: [{"appels":[["abonnes(1)","(80, 20)"],["abonnes(2)","(70, 30)"]]}],
+        indices: ["Au moment de calculer b, la variable a contient-elle le nombre d'abonnés de l'année précédente ?","Comment garder l'ancienne valeur de a le temps du calcul ? Une variable de plus peut aider.","Python sait aussi affecter deux variables en une seule ligne, en calculant d'abord tout ce qui est à droite."] }
     ]
   },
   {
@@ -1450,6 +1573,12 @@ const PARCOURS = [
           ["abs(frequence(23, 4000) - 0.5073) < 0.05", "True", "Avec 23 personnes, la fréquence dépasse à peine une sur deux"],
           ["abs(frequence(10, 4000) - 0.1169) < 0.04", "True", "Avec 10 personnes, elle est proche de 12 %"]] }],
         indices: ["Commence par un seul groupe : note les jours un par un dans une liste.", "Avant d'ajouter un jour à la liste, regarde s'il y est déjà.", "La seconde fonction appelle n fois la première et compte les réponses True."] },
+      { t: "code", titre: "Une somme toujours paire", bug: 1, requis: ["randint"], d: 2,
+        enonce: `<p><code>somme()</code> simule le lancer de deux dés et renvoie la somme obtenue. Sur un grand nombre de lancers, 7 doit être la somme la plus fréquente, avec une fréquence proche de 1/6.</p><p class="constat"><strong>Ce qu'on observe.</strong> 7 n'arrive jamais. Aucune somme impaire, d'ailleurs.</p>`,
+        depart: `from random import randint\n\ndef somme():\n    return 2 * randint(1, 6)\n\nprint([somme() for k in range(15)])`,
+        solution: `from random import randint\n\ndef somme():\n    return randint(1, 6) + randint(1, 6)\n\nprint([somme() for k in range(15)])`,
+        tests: [{"appels":[["len(set([somme() for k in range(4000)]))","11","Les 11 sommes possibles, de 2 à 12, apparaissent"],["0.13 < sum([1 for k in range(6000) if somme() == 7]) / 6000 < 0.21","True","La fréquence de 7 est proche de 1/6"]]}],
+        indices: ["Combien de dés le programme lance-t-il vraiment ?","Doubler le résultat d'un dé, est-ce la même chose qu'en lancer deux ?","Un tirage randint(2, 12) donnerait-il plus souvent 7 que 2 ?"] }
     ]
   },
   {
@@ -1508,6 +1637,12 @@ const PARCOURS = [
         tests: [{ appels: [["racine_cubique(27)", "3"], ["racine_cubique(2)", "1.2599210498948732"], ["racine_cubique(8)", "2"]] }],
         requis: ["while"], interdit: ["cbrt", "pow"],
         indices: ["Quelle est la dérivée de x ↦ x³ − a ? Le nombre a est une constante.", "Pour comparer deux valeurs successives, il faut garder les deux en mémoire dans deux variables.", "La distance entre deux nombres se calcule avec abs."] },
+      { t: "code", titre: "Une parenthèse de tangente", bug: 1, caches: ["pente(0, 0.5)","pente(-3, 0.1)","pente(10, 1)"], d: 2,
+        enonce: `<p>Pour approcher f′(a), on peut calculer la pente de la droite qui passe par les points d'abscisses a − h et a + h : la différence des images, divisée par 2h. Pour f(x) = x², on doit trouver exactement 2a.</p><p class="constat"><strong>Ce qu'on observe.</strong> <code>pente(3, 0.1)</code> renvoie environ 9,19 au lieu de 6.</p>`,
+        depart: `def f(x):\n    return x ** 2\n\ndef pente(a, h):\n    return f(a + h) - f(a - h) / 2 * h\n\nprint(pente(3, 0.1))`,
+        solution: `def f(x):\n    return x ** 2\n\ndef pente(a, h):\n    return (f(a + h) - f(a - h)) / (2 * h)\n\nprint(pente(3, 0.1))`,
+        tests: [{"appels":[["pente(3, 0.1)","6"],["pente(1, 0.01)","2"]]}],
+        indices: ["Écris sur papier la fraction que Python calcule vraiment. Que contient son numérateur ?","Dans / 2 * h, Python divise-t-il par 2h, ou divise-t-il par 2 puis multiplie-t-il par h ?"] }
     ]
   },
   {
@@ -1570,6 +1705,12 @@ const PARCOURS = [
       { t: "qcm", q: "On demande au programme de doubler 30 fois le nombre de côtés. Il renvoie 0.0 au lieu d'une excellente approximation de π. Pourquoi ?",
         choix: ["Le côté devient si petit que 4 − c² est arrondi à 4", "La méthode d'Archimède est fausse pour les grands polygones", "Python ne sait pas compter jusqu'à 6 × 2³⁰"], bon: 0,
         expl: "Quand c est minuscule, 4 − c² est arrondi à 4 : a vaut exactement 2, et le nouveau côté vaut √(2 − 2) = 0. La méthode est juste, mais les arrondis finissent par gâcher le calcul." },
+      { t: "code", titre: "La batterie coincée à 5 %", bug: 1, caches: ["charge(10, 0.1)","charge(4, 0.5)","charge(0, 0.1)","charge(3, 1)"], d: 2,
+        enonce: `<p>La charge q d'une batterie, en pourcentage, vérifie q′ = 0,5 × (100 − q), avec q(0) = 0. <code>charge(n, h)</code> fait n pas de la méthode d'Euler, avec un pas h : la charge doit monter vers 100.</p><p class="constat"><strong>Ce qu'on observe.</strong> Avec h = 0,1, le premier pas donne bien 5. Mais la charge reste ensuite bloquée à 5.</p>`,
+        depart: `def charge(n, h):\n    q = 0\n    for k in range(n):\n        q = q + h * 0.5 * 100 - q\n    return q\n\nprint([charge(n, 0.1) for n in range(5)])`,
+        solution: `def charge(n, h):\n    q = 0\n    for k in range(n):\n        q = q + h * 0.5 * (100 - q)\n    return q\n\nprint([charge(n, 0.1) for n in range(5)])`,
+        tests: [{"appels":[["charge(1, 0.1)","5"],["charge(2, 0.1)","9.75"]]}],
+        indices: ["Un pas d'Euler ajoute h × q′ à q. Où est q′ dans la ligne 4 ?","Développe la ligne 4 comme en maths : que reste-t-il de q ?"] }
     ]
   },
   {
@@ -1657,6 +1798,12 @@ const PARCOURS = [
         solution: `alphabet = "abcdefghijklmnopqrstuvwxyz"\n\ndef plus_frequente(texte):\n    meilleure = "a"\n    record = 0\n    for lettre in alphabet:\n        n = 0\n        for c in texte:\n            if c == lettre:\n                n = n + 1\n        if n > record:\n            record = n\n            meilleure = lettre\n    return meilleure`,
         tests: [{ appels: [["plus_frequente('les eleves revisent')", "'e'"], ["plus_frequente('bonbon')", "'b'"], ["plus_frequente('to be or not to be, that is the question')", "'t'"]] }],
         indices: ["Pour chaque lettre de l'alphabet, on compte ses apparitions dans le texte : deux boucles imbriquées.", "C'est une recherche de maximum : il faut retenir le record et la lettre qui l'a établi.", "En cas d'égalité, la première doit rester : le nouveau score doit-il être strictement supérieur au record ?"] },
+      { t: "code", titre: "La variance trop pressée", bug: 2, caches: ["variance([1, 1], [0.5, 0.5])","variance([-3, 0, 3], [0.25, 0.5, 0.25])","variance([5], [1])"], d: 3,
+        enonce: `<p><code>variance(X, P)</code> renvoie la variance d'une variable aléatoire : la somme des P[i] × (X[i] − e)², où e est l'espérance. Pour un gain de 0 € ou 10 €, avec la même probabilité, elle vaut 25.</p><p class="constat"><strong>Ce qu'on observe.</strong> Dans ce cas, la fonction renvoie 12.5.</p>`,
+        depart: `def variance(X, P):\n    e = 0\n    v = 0\n    for i in range(len(X)):\n        e = e + X[i] * P[i]\n        v = v + P[i] * (X[i] - e) ** 2\n    return v\n\nprint(variance([0, 10], [0.5, 0.5]))`,
+        solution: `def variance(X, P):\n    e = 0\n    v = 0\n    for i in range(len(X)):\n        e = e + X[i] * P[i]\n    for i in range(len(X)):\n        v = v + P[i] * (X[i] - e) ** 2\n    return v\n\nprint(variance([0, 10], [0.5, 0.5]))`,
+        tests: [{"appels":[["variance([0, 10], [0.5, 0.5])","25"],["variance([1, 2, 3], [0.2, 0.6, 0.2])","0.4"]]}],
+        indices: ["Au premier tour, que vaut e quand on l'utilise pour calculer v ? Est-ce déjà l'espérance ?","Peut-on faire les deux calculs dans la même boucle ?"] }
     ]
   }]
 },
@@ -1725,6 +1872,12 @@ const PARCOURS = [
         solution: `def triplets(n):\n    return [(a, b, c) for a in range(1, n + 1) for b in range(a + 1, n + 1) for c in range(b + 1, n + 1) if a ** 2 + b ** 2 == c ** 2]`,
         tests: [{ appels: [["triplets(5)", "[(3, 4, 5)]"], ["triplets(13)", "[(3, 4, 5), (5, 12, 13), (6, 8, 10)]"]] }],
         indices: ["Trois boucles, une par côté. L'ordre des boucles donne l'ordre de la liste.", "Pour imposer a < b, la deuxième boucle peut commencer juste après a."] },
+      { t: "code", titre: "Des dés de la même couleur", bug: 1, caches: ["proba(2)","proba(6)","proba(13)","sum([proba(s) for s in range(2, 13)])"], d: 2,
+        enonce: `<p>On lance un dé rouge et un dé bleu. <code>proba(s)</code> compte les couples (rouge, bleu) dont la somme vaut s, puis divise par 36. Pour s = 7, il y a 6 couples : la probabilité est 1/6.</p><p class="constat"><strong>Ce qu'on observe.</strong> <code>proba(7)</code> renvoie environ 0,083, soit 3/36.</p>`,
+        depart: `def proba(s):\n    couples = [(i, j) for i in range(1, 7) for j in range(i, 7) if i + j == s]\n    return len(couples) / 36\n\nprint(proba(7))`,
+        solution: `def proba(s):\n    couples = [(i, j) for i in range(1, 7) for j in range(1, 7) if i + j == s]\n    return len(couples) / 36\n\nprint(proba(7))`,
+        tests: [{"appels":[["proba(7)","1/6"],["proba(12)","1/36"],["proba(3)","2/36"]]}],
+        indices: ["Fais afficher la liste couples pour s = 7 : quels couples manquent ?","Le couple (2, 5) et le couple (5, 2) sont-ils le même résultat, avec un dé rouge et un dé bleu ?"] }
     ]
   },
   {
@@ -1844,6 +1997,18 @@ const PARCOURS = [
         solution: `def euler(a, b, y0, T, n):\n    h = T / n\n    y = y0\n    for k in range(n):\n        y = y + h * (a * y + b)\n    return y`,
         tests: [{ appels: [["euler(-0.1, 2, 90, 10, 1)", "20"], ["euler(-0.1, 2, 90, 10, 2)", "37.5"], ["euler(0, 3, 1, 2, 4)", "7"], ["euler(-0.1, 2, 90, 10, 100)", "45.62226395"]] }],
         indices: ["Nouvelle valeur ≈ ancienne valeur + pas × dérivée. Que vaut ici la dérivée, en fonction de y ?", "Si le résultat est faux, vérifie que le pas multiplie toute la dérivée."] },
+      { t: "code", titre: "Une dichotomie à l'envers", bug: 1, requis: ["while"], caches: ["abs(f(solution(1, 2))) < 0.01","abs(f(solution(0, 1.5))) < 0.01"], d: 2,
+        enonce: `<p>La fonction f définie par f(x) = 3 − x − x³ est strictement décroissante et s'annule une seule fois sur [0 ; 2]. <code>solution(a, b)</code> doit renvoyer une valeur approchée de cette solution, environ 1,213, par dichotomie.</p><p class="constat"><strong>Ce qu'on observe.</strong> <code>solution(0, 2)</code> renvoie 0. Pourtant, le même programme marchait avec une fonction croissante.</p>`,
+        depart: `def f(x):\n    return 3 - x - x ** 3\n\ndef solution(a, b):\n    while b - a > 0.0001:\n        m = (a + b) / 2\n        if f(m) > 0:\n            b = m\n        else:\n            a = m\n    return a\n\nprint(solution(0, 2))`,
+        solution: `def f(x):\n    return 3 - x - x ** 3\n\ndef solution(a, b):\n    while b - a > 0.0001:\n        m = (a + b) / 2\n        if f(a) * f(m) <= 0:\n            b = m\n        else:\n            a = m\n    return a\n\nprint(solution(0, 2))`,
+        tests: [{"appels":[["1.21 < solution(0, 2) < 1.215","True","solution(0, 2) est proche de 1,213"],["1.21 < solution(1, 3) < 1.215","True","solution(1, 3) donne la même solution"]]}],
+        indices: ["f(1) = 1 est positif. Comme f est décroissante, la solution est-elle avant ou après 1 ? Que fait le programme ?","Trouve une condition qui marche pour une fonction croissante comme pour une fonction décroissante : que peut-on dire de f(a) et de f(m) quand la solution est entre a et m ?"] },
+      { t: "code", titre: "Un rectangle de trop", bug: 1, caches: ["aire(0, 3, 1)","aire(-1, 1, 4)","aire(2, 2.5, 100)"], d: 2,
+        enonce: `<p><code>aire(a, b, n)</code> partage [a ; b] en n rectangles. Pour vérifier un programme, on le teste sur un cas dont on connaît la réponse : ici, f est constante, égale à 2, et l'aire entre 0 et 3 est 6.</p><p class="constat"><strong>Ce qu'on observe.</strong> <code>aire(0, 3, 10)</code> renvoie environ 6,6.</p>`,
+        depart: `def f(x):\n    return 2\n\ndef aire(a, b, n):\n    h = (b - a) / n\n    s = 0\n    for k in range(n + 1):\n        s = s + h * f(a + k * h)\n    return s\n\nprint(aire(0, 3, 10))`,
+        solution: `def f(x):\n    return 2\n\ndef aire(a, b, n):\n    h = (b - a) / n\n    s = 0\n    for k in range(n):\n        s = s + h * f(a + k * h)\n    return s\n\nprint(aire(0, 3, 10))`,
+        tests: [{"appels":[["aire(0, 3, 10)","6"],["aire(1, 2, 5)","2"],["globals().update(f=lambda x: x) or abs(aire(0, 1, 1000) - 0.5) < 0.01","True","Avec f(x) = x, l'aire entre 0 et 1 est proche de 0,5"]]}],
+        indices: ["Quelle est l'aire d'un seul rectangle ici ? De combien de rectangles le résultat dépasse-t-il 6 ?","Quelles valeurs prend k ? Combien y en a-t-il ?"] }
     ]
   },
   {
@@ -1940,6 +2105,12 @@ const PARCOURS = [
           ["all(abs([melange(3) for _ in range(6000)].count(p) / 6000 - 1 / 6) < 0.04 for p in ([1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]))", "True", "Sur 6000 mélanges de 3 cartes, chacun des 6 ordres sort environ une fois sur six"]] }],
         interdit: ["shuffle", "sample"],
         indices: ["Tire au hasard un indice, et non une valeur. Entre quelles bornes, si le paquet a encore m cartes ?", "La méthode pop supprime l'élément dont on donne l'indice. Il faut avoir noté la carte avant, ou utiliser ce que pop renvoie."] },
+      { t: "code", titre: "La récursion sans fond", bug: 2, requis: ["return","if"], interdit: ["**"], caches: ["puissance(-3, 3)","puissance(10, 1)","puissance(0, 0)","puissance(1.5, 2)"], d: 2,
+        enonce: `<p><code>puissance(x, n)</code> calcule xⁿ sans utiliser <code>**</code>, pour tout entier naturel n. En particulier, x⁰ = 1.</p><p class="constat"><strong>Ce qu'on observe.</strong> <code>puissance(2, 10)</code> vaut bien 1024, mais <code>puissance(5, 0)</code> provoque une <code>RecursionError</code>.</p>`,
+        depart: `def puissance(x, n):\n    if n == 1:\n        return x\n    return x * puissance(x, n - 1)\n\nprint(puissance(2, 10))\nprint(puissance(5, 0))`,
+        solution: `def puissance(x, n):\n    if n == 0:\n        return 1\n    return x * puissance(x, n - 1)\n\nprint(puissance(2, 10))\nprint(puissance(5, 0))`,
+        tests: [{"appels":[["puissance(5, 0)","1"],["puissance(2, 10)","1024"],["puissance(7, 1)","7"]]}],
+        indices: ["Écris les premiers appels faits par puissance(5, 0) : quelles valeurs prend n ?","Quel est le plus petit exposant que la fonction doit savoir traiter ?"] }
     ]
   },
   {
@@ -2024,6 +2195,12 @@ const PARCOURS = [
         tests: [{ appels: [["decimal(1, 5)", "0"], ["decimal(10, 3)", "1"], ["decimal(4, 1)", "0.4624752955742643"], ["abs(decimal(2, 20) - 0.30103) < 0.00001", "True", "decimal(2, 20) approche 0,30103"]] }],
         interdit: ["log", "log10"],
         indices: ["On fait subir le même traitement à x et à 10. Tu peux écrire une fonction intermédiaire, ou suivre deux variables.", "Dans le quotient, les deux facteurs 2ⁿ se simplifient."] },
+      { t: "code", titre: "Une brique de trop", bug: 3, requis: ["while"], caches: ["briques(2)","briques(1.5)","briques(0)","briques(0.6)"], d: 2,
+        enonce: `<p>En empilant n briques identiques au bord d'une table, on peut faire dépasser la pile de (1 + 1/2 + … + 1/n) / 2 longueurs de brique. <code>briques(d)</code> renvoie le plus petit n pour lequel ce dépassement est strictement supérieur à d. Avec 4 briques, on dépasse déjà d'une brique entière : <code>briques(1)</code> vaut 4.</p><p class="constat"><strong>Ce qu'on observe.</strong> <code>briques(1)</code> renvoie 5.</p>`,
+        depart: `def briques(d):\n    s = 0\n    n = 1\n    while s / 2 <= d:\n        s = s + 1 / n\n        n = n + 1\n    return n\n\nprint(briques(1))`,
+        solution: `def briques(d):\n    s = 0\n    n = 1\n    while s / 2 <= d:\n        s = s + 1 / n\n        n = n + 1\n    return n - 1\n\nprint(briques(1))`,
+        tests: [{"appels":[["briques(1)","4"],["briques(0.4)","1"]]}],
+        indices: ["À la sortie de la boucle, combien de termes a-t-on ajoutés ? Que vaut n ?","Suis briques(0.4) dans le pas à pas : une seule brique suffit."] }
     ]
   },
   {
@@ -2113,6 +2290,12 @@ const PARCOURS = [
       { t: "ordre", q: "Remets en ordre ce programme qui cherche le plus petit k tel que P(X > k) ≤ 0,1, à partir de la loi de X. Il doit afficher 2.",
         lignes: ["P = [0.3, 0.4, 0.25, 0.05]", "k = 0", "cumul = P[0]", "while 1 - cumul > 0.1:", "    k = k + 1", "    cumul = cumul + P[k]", "print(k)"], attendu: "2",
         expl: "Les cumuls sont 0,3 puis 0,7 puis 0,95. Pour k = 2, P(X > 2) = 0,05 : c'est la première valeur qui convient. Dans la boucle, on change k avant d'ajouter P[k]." },
+      { t: "code", titre: "Une probabilité en trop peu", bug: 1, caches: ["cumul(5, 0.3, 0)","cumul(20, 0.1, 2)","cumul(1, 0.5, 1)"], d: 2,
+        enonce: `<p>X suit la loi binomiale de paramètres n et p. <code>cumul(n, p, k)</code> renvoie P(X ≤ k). Comme X ne dépasse jamais n, <code>cumul(10, 0.5, 10)</code> doit valoir 1.</p><p class="constat"><strong>Ce qu'on observe.</strong> <code>cumul(10, 0.5, 10)</code> renvoie environ 0,999, et <code>cumul(10, 0.5, 0)</code> renvoie 0.</p>`,
+        depart: `from math import comb\n\ndef cumul(n, p, k):\n    return sum([comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k)])\n\nprint(cumul(10, 0.5, 10))`,
+        solution: `from math import comb\n\ndef cumul(n, p, k):\n    return sum([comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k + 1)])\n\nprint(cumul(10, 0.5, 10))`,
+        tests: [{"appels":[["cumul(10, 0.5, 10)","1"],["cumul(2, 0.5, 0)","0.25"],["cumul(2, 0.5, 1)","0.75"]]}],
+        indices: ["Pour k = 0, quelles valeurs i prend-il ?","Dans P(X ≤ k), la valeur k est-elle comprise ? Et dans range(k) ?"] }
     ]
   }]
 }];

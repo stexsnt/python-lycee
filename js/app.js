@@ -16,7 +16,7 @@ const aujourdhui = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()
 
 /* ---------- État enregistré dans le navigateur ---------- */
 function etatVide() {
-  return { pseudo: "", xp: 0, faits: {}, codes: {}, serie: { n: 0, jour: "" }, badges: {}, bac: { code: BAC_DEPART, runs: 0 }, theme: "", compteurs: { sansIndice: 0, tenace: 0 }, defiJour: "" };
+  return { pseudo: "", xp: 0, faits: {}, codes: {}, serie: { n: 0, jour: "" }, badges: {}, bac: { code: BAC_DEPART, runs: 0 }, theme: "", compteurs: { sansIndice: 0, tenace: 0 }, defiJour: "", fiches: {}, fichesJour: { j: "", xp: 0 } };
 }
 function charger() {
   try { return Object.assign(etatVide(), JSON.parse(localStorage.getItem(CLE) || "{}")); } catch (e) { return etatVide(); }
@@ -47,6 +47,8 @@ const BADGES = [
   { id: "serie3", nom: "Trois jours de suite", desc: "Coder 3 jours d'affilée", si: () => S.serie.n >= 3 },
   { id: "serie7", nom: "Semaine complète", desc: "Coder 7 jours d'affilée", si: () => S.serie.n >= 7 },
   { id: "bac", nom: "Explorateur", desc: "Lancer 10 programmes dans le bac à sable", si: () => S.bac.runs >= 10 },
+  { id: "bugs", nom: "Chasseur de bugs", desc: "Réussir 10 chasses au bug", si: () => TOUS.reduce((n, c) => n + c.etapes.filter((e, i) => e.bug && S.faits[idEtape(c, i)]).length, 0) >= 10 },
+  { id: "memoire", nom: "Mémoire d'éléphant", desc: "Retenir 20 fiches de l'aide-mémoire", si: () => typeof fichesAcquises === "function" && fichesAcquises().length >= 20 },
   { id: "defi", nom: "Goût du risque", desc: "Réussir un défi", si: () => avancement(DEFIS).f >= 1 },
   { id: "defis", nom: "Dompteur", desc: "Réussir tous les défis", si: () => avancement(DEFIS).fini },
   { id: "seconde", nom: "Parcours Seconde", desc: "Terminer tous les chapitres de Seconde", si: () => parcoursFini("seconde") },
@@ -236,8 +238,14 @@ async function pasAPas(code, cons) {
   maj();
 }
 
+/* Chasse au bug : on corrige le programme, on ne le réécrit pas. */
+const lignesBug = n => n === 1 ? "une seule ligne à corriger" : `${n} lignes à changer, au plus`;
 const VIDE = { sortie: "", erreur: null, besoin: null, appels: [] };
 async function verifier(e, code, cons) {
+  if (e.bug) {
+    const n = lignesChangees(e.depart, code);
+    if (n > e.bug) return { ok: false, lignes: [{ ok: false, txt: `Tu as changé ${n} lignes, alors qu'${e.bug === 1 ? "une seule suffit" : `il n'en faut pas plus de ${e.bug}`}. Enlève les affichages que tu as ajoutés pour chercher, ou repars du programme de départ avec « Recommencer ».` }] };
+  }
   // 1. Structure : mots et opérateurs exigés ou interdits, variables réellement calculées.
   const regles = { requis: e.requis || [], interdit: e.interdit || [], depend: e.depend || {} };
   if (regles.requis.length || regles.interdit.length || Object.keys(regles.depend).length) {
@@ -254,7 +262,7 @@ async function verifier(e, code, cons) {
     attendrePython(cons);
     const r = await Moteur.executer({ code, entrees: t.entrees || [], test: true, appels: (t.appels || []).map(a => [a[0], a[1]]) });
     const avec = t.entrees && t.entrees.length ? `Avec ${t.entrees.length > 1 ? "les saisies" : "la saisie"} ${t.entrees.map(x => `<code>${h(x)}</code>`).join(", ")} : ` : "";
-    if (r.erreur) { ok = false; lignes.push({ ok: false, txt: avec + "le programme s'arrête sur une erreur.", plus: blocErreur(r.erreur) }); break; }
+    if (r.erreur) { ok = false; lignes.push({ ok: false, txt: avec ? avec + "le programme s'arrête sur une erreur." : "Le programme s'arrête sur une erreur.", plus: blocErreur(r.erreur) }); break; }
     if (r.besoin != null) { ok = false; lignes.push({ ok: false, txt: avec + "le programme demande plus de saisies que prévu par l'énoncé." }); continue; }
     if (t.sortie !== undefined) {
       const bon = memesSorties(r.sortie, t.sortie); ok = ok && bon;
@@ -315,7 +323,7 @@ const app = () => $("#app");
 function vueAccueil() {
   const suite = prochainChapitre(), commence = Object.keys(S.faits).length > 0;
   const lien = suite ? `#/c/${suite.id}/${premierAFaire(suite)}` : "#/defis";
-  app().innerHTML = `
+  app().innerHTML = `${bandeauRevisions()}
   <section class="hero">
     <div class="hero-texte">
       <h1>Python s'apprend en l'écrivant.</h1>
@@ -378,12 +386,12 @@ function vueChapitre(c, brut) {
   const estDefi = c.id === "defis";
   if (brut === "fin") return vueFin(c, parc);
   const i = Math.max(0, Math.min(c.etapes.length - 1, parseInt(brut, 10) || 0)), e = c.etapes[i];
-  const noms = { lecon: "Leçon", qcm: "Question", predire: "Prédiction", ordre: "Remise en ordre", code: "Exercice" };
+  const noms = { lecon: "Leçon", qcm: "Question", predire: "Prédiction", ordre: "Remise en ordre", code: "Exercice" }, nom = x => x.bug ? "Chasse au bug" : noms[x.t];
   app().innerHTML = `
   <div class="fil">
     <a href="${estDefi ? "#/defis" : "#/"}" class="retour">${estDefi ? "Tous les défis" : "Parcours"}</a>
     <span class="fil-titre">${estDefi ? "Défi" : `${h(parc.titre)}, chapitre ${parc.chapitres.indexOf(c) + 1}`} : <strong>${h(estDefi ? e.titre : c.titre)}</strong></span>
-    ${estDefi ? "" : `<ol class="pas" aria-label="Étapes du chapitre">${c.etapes.map((x, k) => `<li><a href="#/c/${c.id}/${k}" class="${S.faits[idEtape(c, k)] ? "fait" : ""} ${x.t === "lecon" ? "lecon" : ""}" ${k === i ? 'aria-current="step"' : ""} title="${noms[x.t]}${x.titre ? " : " + h(x.titre) : ""}"><span class="sr">Étape ${k + 1}, ${noms[x.t]}</span></a></li>`).join("")}</ol>`}
+    ${estDefi ? "" : `<ol class="pas" aria-label="Étapes du chapitre">${c.etapes.map((x, k) => `<li><a href="#/c/${c.id}/${k}" class="${S.faits[idEtape(c, k)] ? "fait" : ""} ${x.t === "lecon" ? "lecon" : ""}" ${k === i ? 'aria-current="step"' : ""} title="${nom(x)}${x.titre ? " : " + h(x.titre) : ""}"><span class="sr">Étape ${k + 1}, ${nom(x)}</span></a></li>`).join("")}</ol>`}
   </div>
   <article class="etape etape-${e.t}"></article>
   <nav class="etape-nav" aria-label="Navigation entre les étapes">
@@ -489,7 +497,7 @@ function etapeCode(z, c, i, e) {
   // Exercice déjà validé sans toutes ses étoiles : un autre jour, on repart du code de départ.
   const deja0 = S.faits[id], ancien = S.codes[id], aRefaire = deja0 && deja0.e < 3, repart = aRefaire && deja0.j !== aujourdhui();
   z.innerHTML = `<div class="duo">
-    <div class="enonce"><h1>${h(e.titre)}</h1><p class="difficulte">Difficulté ${"●".repeat(e.d || 1)}<span class="vide">${"●".repeat(3 - (e.d || 1))}</span><span class="sr"> ${e.d || 1} sur 3</span></p><div class="prose">${racines(e.enonce)}</div>${!aRefaire ? "" : `<div class="indice refaire"><strong>Déjà validé ${etoilesHtml(deja0.e)}</strong> ${repart ? `Pour gagner des étoiles, réécris ton programme de mémoire, sans indice, et réussis du premier coup.${ancien !== undefined ? ` <button class="btn lien" id="ancien">Revoir mon dernier programme</button>` : ""}` : "Tu pourras améliorer tes étoiles un autre jour, en réécrivant ton programme de mémoire."}</div>`}<div class="indices" aria-live="polite"></div></div>
+    <div class="enonce"><h1>${h(e.titre)}</h1><p class="difficulte">Difficulté ${"●".repeat(e.d || 1)}<span class="vide">${"●".repeat(3 - (e.d || 1))}</span><span class="sr"> ${e.d || 1} sur 3</span>${e.bug ? `<span class="pastille-bug">Chasse au bug : ${lignesBug(e.bug)}</span>` : ""}</p><div class="prose">${racines(e.enonce)}</div>${!aRefaire ? "" : `<div class="indice refaire"><strong>Déjà validé ${etoilesHtml(deja0.e)}</strong> ${repart ? `Pour gagner des étoiles, réécris ton programme de mémoire, sans indice, et réussis du premier coup.${ancien !== undefined ? ` <button class="btn lien" id="ancien">Revoir mon dernier programme</button>` : ""}` : "Tu pourras améliorer tes étoiles un autre jour, en réécrivant ton programme de mémoire."}</div>`}<div class="indices" aria-live="polite"></div></div>
     <div class="atelier">
       <div class="ed-hote"></div>
       <div class="actions"><button class="btn" id="verif">Vérifier</button><button class="btn secondaire" id="run">Exécuter</button><button class="btn secondaire" id="pap">Pas à pas</button><button class="btn lien" id="indice">${e.indices && e.indices.length ? "Un indice" : ""}</button><button class="btn lien" id="raz">Recommencer</button><button class="btn lien" id="sol" hidden>Voir une solution</button></div>
@@ -523,7 +531,7 @@ function etapeCode(z, c, i, e) {
       bandeauSucces(tests, c, i, revu ? 0 : sol ? 1 : essais === 1 && !indices ? 3 : 2);
       if (!dejaFini && PARCOURS.some(p => p.chapitres.includes(c)) && avancement(c).fini) confettis();
     } else {
-      tests.insertAdjacentHTML("afterbegin", `<p class="echec-titre">Pas encore. ${!change ? "Ton programme n'a pas changé depuis la dernière vérification." : essais >= 3 ? "Un indice peut débloquer la situation." : "Lis le détail ci-dessous, corrige, puis vérifie à nouveau."}</p>`);
+      tests.insertAdjacentHTML("afterbegin", `<p class="echec-titre">Pas encore. ${e.bug && !essais ? "C'est le programme de départ, avec son bug : à toi de le trouver." : !change ? "Ton programme n'a pas changé depuis la dernière vérification." : essais >= 3 ? "Un indice peut débloquer la situation." : "Lis le détail ci-dessous, corrige, puis vérifie à nouveau."}</p>`);
       if (essais >= 3 && !sol) $("#sol", z).hidden = false;
     }
   };
@@ -537,7 +545,7 @@ function vueFin(c, parc) {
     ${a.fini ? `<h1>Chapitre terminé, le serpent s'allonge.</h1><p class="bilan-etoiles">${s.n} / ${s.max} <span class="etoiles">★</span></p><p class="prose">${s.n === s.max ? "Toutes les étoiles : rien à redire." : "Pour gagner les étoiles manquantes, refais les exercices concernés un autre jour, de mémoire, sans indice et du premier coup."}</p>`
       : `<h1>Il reste ${a.n - a.f} étape${a.n - a.f > 1 ? "s" : ""} dans ce chapitre.</h1>`}
     <ol class="recap">${c.etapes.map((e, i) => { const f = S.faits[idEtape(c, i)]; return `<li class="${f ? "fait" : ""}"><a href="#/c/${c.id}/${i}">${h(e.titre || { qcm: "Question", predire: "Prédiction", ordre: "Remise en ordre" }[e.t])}</a>${f ? (e.t === "lecon" ? `<span class="muet">lue</span>` : etoilesHtml(f.e)) : `<span class="muet">à faire</span>`}</li>`; }).join("")}</ol>
-    <div class="actions fin">${a.fini && suite ? `<a class="btn" href="#/c/${suite.id}/0">Chapitre suivant : ${h(suite.titre)}</a>` : !a.fini ? `<a class="btn" href="#/c/${c.id}/${premierAFaire(c)}">Reprendre le chapitre</a>` : `<a class="btn" href="#/defis">Passer aux défis</a>`}<a class="btn secondaire" href="#/">Retour au parcours</a></div>
+    <div class="actions fin">${a.fini && suite ? `<a class="btn" href="#/c/${suite.id}/0">Chapitre suivant : ${h(suite.titre)}</a>` : !a.fini ? `<a class="btn" href="#/c/${c.id}/${premierAFaire(c)}">Reprendre le chapitre</a>` : `<a class="btn" href="#/defis">Passer aux défis</a>`}${a.f && fichesDues().length ? `<a class="btn secondaire" href="#/revisions">Réviser</a>` : ""}<a class="btn secondaire" href="#/">Retour au parcours</a></div>
   </article>`;
 }
 
@@ -609,12 +617,14 @@ function vueProfil() {
 function route() {
   const m = location.hash.replace(/^#\/?/, "").split("/");
   $$("nav.principal a").forEach(a => a.removeAttribute("aria-current"));
-  const onglet = m[0] === "c" ? (m[1] === "defis" ? "defis" : "") : m[0];
+  const onglet = m[0] === "c" ? (m[1] === "defis" ? "defis" : "") : m[0] === "revisions" ? "memo" : m[0];
   const actif = $(`nav.principal a[data-onglet="${onglet}"]`); if (actif) actif.setAttribute("aria-current", "page");
   if (m[0] === "c" && chapParId(m[1])) vueChapitre(chapParId(m[1]), m[2]);
   else if (m[0] === "defis") vueDefis();
   else if (m[0] === "bac") vueBac();
   else if (m[0] === "profil") vueProfil();
+  else if (m[0] === "memo") vueMemo();
+  else if (m[0] === "revisions") vueRevisions(m[1] === "libre");
   else vueAccueil();
   window.scrollTo(0, 0);
   const t = $("#app h1"); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }

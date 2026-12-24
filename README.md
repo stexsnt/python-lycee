@@ -25,13 +25,21 @@ classe, avec export CSV. Tout est calculé dans le navigateur, rien n'est stock�
 Tout le contenu est dans `js/contenu.js` ; le format de chaque type d'étape est décrit
 en tête de fichier. Une nouvelle étape s'ajoute à la fin, ou au milieu avec `numero: n` (règle décrite en tête de `js/contenu.js`).
 
+**Chasses au bug** : un exercice de code qui porte `bug: n` donne un programme faux, dont l'élève ne doit pas changer plus de n
+lignes (`js/bug.js`) ; `sansFin: true` si le programme de départ ne s'arrête pas. 30 exercices, à la fin des chapitres de Seconde,
+de Première et de Terminale.
+
+**Mémo et révisions** (`js/memo.js` pour les fiches, `js/revisions.js` pour les pages `#/memo` et `#/revisions`) : 65 fiches, avec
+l'affichage exact de chaque programme, contrôlé par `tests/verifier.js`. Le titre d'une fiche sert de repère dans la progression : ne pas
+le changer.
+
 Avant de publier, vérifiez que chaque solution passe bien ses tests :
 
     cd tests && npm install pyodide && node verifier.js
 
 ## Parcours Seconde (enrichi le 23 décembre 2026)
 
-- 11 chapitres, 119 étapes. Les chapitres 1 à 8 gardent leurs étapes d'origine ; les étapes ajoutées sont à la fin de chaque
+- 11 chapitres, 135 étapes. Les chapitres 1 à 8 gardent leurs étapes d'origine ; les étapes ajoutées sont à la fin de chaque
   chapitre, plus exigeantes (difficulté 2 ou 3), avec des indices qui posent des questions au lieu de donner la ligne à écrire.
 - Chapitres 9 à 11 : exemples d'algorithmes du programme de mathématiques de seconde (BO du 2 avril 2026) : multiples et
   diviseurs, balayage, première puissance, alignement, équation de droite, extremum, longueur d'une courbe, simulation.
@@ -41,14 +49,14 @@ Avant de publier, vérifiez que chaque solution passe bien ses tests :
 
 ## Parcours Première (enrichi le 23 décembre 2026)
 
-- 6 chapitres, 82 étapes. Les chapitres 1 à 3 gardent leurs étapes d'origine, suivies d'étapes plus exigeantes.
+- 6 chapitres, 90 étapes. Les chapitres 1 à 3 gardent leurs étapes d'origine, suivies d'étapes plus exigeantes.
 - Chapitres 4 à 6 : dérivation et méthode de Newton, exponentielle (Euler) et π (Archimède), variables aléatoires. Ils suivent les
   exemples d'algorithmes du programme de spécialité (BO du 2 avril 2026).
 - Dans tous les parcours, les indices posent une question au lieu de donner la ligne à écrire.
 
 ## Parcours Terminale (enrichi le 23 décembre 2026)
 
-- 5 chapitres, 68 étapes. Les chapitres 1 à 3 gardent leurs étapes d'origine, suivies d'étapes plus exigeantes.
+- 5 chapitres, 74 étapes. Les chapitres 1 à 3 gardent leurs étapes d'origine, suivies d'étapes plus exigeantes.
 - Chapitres 4 et 5 : valeurs approchées et logarithme (Brouncker, Briggs) ; loi binomiale et grands nombres (Galton,
   surréservation, échantillons). Les algorithmes sont cités par les programmes de 2019 et de la rentrée 2027.
 

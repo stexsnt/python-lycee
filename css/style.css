@@ -375,3 +375,32 @@ dialog.projection form { margin-top: 1.2rem; }
 
 /* Pas de ligatures dans le code (règle placée en fin de fichier : « font » les rétablit) : >= doit s'afficher comme il se tape. */
 code, pre, textarea, .mono, [class*="code"], .ed, .ed * { font-variant-ligatures: none; }
+
+/* ===================== Mémo, révisions, chasse au bug ===================== */
+.pastille-bug { display: inline-block; margin-left: .7rem; padding: .1rem .7rem; border-radius: 99px; background: var(--corail-pale); color: color-mix(in srgb, var(--corail) 85%, var(--encre)); font-weight: 700; }
+.constat { padding: .6rem .9rem; background: var(--corail-pale); border-radius: 10px; }
+.bande-rev { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.2rem; margin: 1rem 0 1.2rem; padding: .7rem 1.1rem; background: var(--carte); border: 2px solid var(--ecaille); border-radius: 14px; }
+.bande-rev p { margin: 0; flex: 1 1 16rem; }
+.revision { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; margin: .8rem 0 0; padding: 1rem 1.2rem; background: var(--carte); border: 2px solid var(--trait); border-radius: 14px; }
+.revision p { margin: 0; max-width: 46ch; }
+.reprises { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.reprises a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; padding: .7rem 1rem; background: var(--carte); border: 2px solid var(--trait); border-radius: 12px; color: var(--encre); text-decoration: none; }
+.reprises a:hover { border-color: var(--ecaille); }
+.memo-filtres input, .memo-filtres select { font: inherit; min-height: 2.75rem; padding: .45rem .8rem; border: 2px solid var(--encre2); border-radius: 10px; background: var(--carte); color: var(--encre); }
+.memo-filtres input { flex: 1 1 14rem; min-width: 0; }
+.memo-liste { display: grid; gap: .5rem; }
+.memo-fiche { background: var(--carte); border: 2px solid var(--trait); border-radius: 12px; }
+.memo-fiche[open] { border-color: var(--ecaille); }
+.memo-fiche > summary { cursor: pointer; padding: .7rem 1rem; font-weight: 700; }
+.memo-fiche > summary > span:first-child { font-family: var(--titre); font-size: 1.05rem; }
+.memo-ok { margin-left: .7rem; padding: .05rem .55rem; border-radius: 99px; background: var(--ecaille-pale); color: var(--ecaille); font-size: .85rem; }
+.memo-fiche .memo-corps { padding: 0 1rem 1rem; }
+.memo-corps p { margin: .4rem 0 .6rem; max-width: 62ch; }
+.memo-corps .memo-sortie { margin: .8rem 0 .2rem; font-weight: 700; font-size: .95rem; }
+.sortie-memo { margin: 0 0 .6rem; padding: .6rem .8rem; background: var(--fond); border: 1.5px solid var(--trait); border-radius: 10px; font: 15px/1.5 var(--mono); overflow-x: auto; }
+.rate { margin-top: 1rem; padding: 1rem 1.2rem; background: var(--carte); border: 2px solid var(--corail); border-radius: 14px; color: var(--encre); font-weight: 400; }
+.rate > div > strong { font: 800 1.2rem var(--titre); color: var(--corail); }
+.fiches .succes { color: var(--encre); font-weight: 400; }
+.fiches .jauge.grand { margin: .4rem 0 1.2rem; }
+.quitter { margin-top: 1.6rem; }
+@media (max-width: 760px) { nav.principal a { padding: .5rem .55rem; } .pastille-bug { margin-left: 0; margin-top: .3rem; } }
