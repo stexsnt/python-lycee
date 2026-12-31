@@ -1,11 +1,4 @@
-/* Polices servies par le site (dossier polices/), sans service externe. */
-@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 800; font-display: swap; src: url(../polices/bricolage-grotesque-latin-800-normal.woff2) format("woff2"); }
-@font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap; src: url(../polices/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); }
-@font-face { font-family: "Atkinson Hyperlegible"; font-style: italic; font-weight: 400; font-display: swap; src: url(../polices/atkinson-hyperlegible-latin-400-italic.woff2) format("woff2"); }
-@font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap; src: url(../polices/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); }
-@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(../polices/jetbrains-mono-latin-400-normal.woff2) format("woff2"); }
-@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url(../polices/jetbrains-mono-latin-700-normal.woff2) format("woff2"); }
-/* Mue — feuille de style. Polices servies par Bunny Fonts (sans traceur, conforme RGPD). */
+/* Mue — feuille de style. Structure des pages ; les couleurs, les polices et la mise en scène sont dans peau.css, chargée ensuite. */
 :root {
   --fond: #F3F6F1; --carte: #FFFFFF; --encre: #14213D; --encre2: #4A5672; --trait: #D5DDD3;
   --ecaille: #12805C; --sur-ecaille: #FFFFFF; --ecaille-pale: #DDF3E8;

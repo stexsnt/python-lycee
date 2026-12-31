@@ -91,6 +91,8 @@ toutes les réponses : ni lui ni les modèles ne sont publiés. Après une modif
   bouton « Réessayer » en cas d'échec, et rappel de sauvegarde quand huit étapes ont été validées depuis la dernière sauvegarde.
 - `manifest.webmanifest` et `icones/` : le site peut être installé sur l'écran d'accueil d'un téléphone ou d'une tablette.
 - Toutes les polices sont dans `polices/` : le site n'appelle aucun service externe.
+- Le serpent est dessiné par `js/serpent.js` (les écailles) et mis en scène par `js/peau.js` (accueil, parcours, chapitre, profil) ; les couleurs et la mise en page sont dans `css/peau.css`, chargée après `css/style.css`.
+- `tests/largeurs.mjs` contrôle la mise en page de 360 à 3440 px à chaque envoi.
 - Le pied de page renvoie vers le portail https://stexsnt.github.io/ et les trois autres sites.
 - `js/prof-plus.js` et `js/qrcode.min.js` (espace professeur) : QR code du lien de classe, à projeter, et impression du tableau de classe.
 - Sur téléphone, le profil propose « Envoyer mon code » par le menu de partage.

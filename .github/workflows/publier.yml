@@ -32,5 +32,14 @@ jobs:
           node verifier.js
       - name: Vérifier la syntaxe des fichiers JavaScript
         run: for f in js/*.js sw.js; do node --check "$f"; done
+      - name: Vérifier la mise en page, du téléphone au très grand écran
+        run: |
+          npm install --no-save --no-package-lock --prefix /tmp/ecrans playwright@1.66.1
+          cp tests/largeurs.mjs /tmp/ecrans/largeurs.mjs
+          cd /tmp/ecrans
+          # Chrome est déjà installé sur les machines de GitHub ; sinon, on télécharge un navigateur
+          export CHROMIUM=$(command -v google-chrome || command -v chromium || true)
+          [ -n "$CHROMIUM" ] || npx playwright install --with-deps chromium
+          node largeurs.mjs "$GITHUB_WORKSPACE"
       - name: Mettre le site en ligne
         run: git push origin HEAD:gh-pages

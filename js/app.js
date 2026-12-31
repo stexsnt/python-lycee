@@ -315,83 +315,83 @@ function appliquerTheme() {
   const sombre = S.theme ? S.theme === "sombre" : matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.dataset.theme = sombre ? "sombre" : "clair";
   $("#btn-theme").setAttribute("aria-pressed", sombre);
+  if (typeof Peau !== "undefined") Peau.tout();
 }
 
 /* ---------- Vues ---------- */
 const app = () => $("#app");
 
+const PEAU_DEPART = `for tour in range(4):\n    print("vert")\n    print("vert")\n    print("jaune")`;
+/* Trois programmes à charger pour voir d'autres peaux : une liste, le hasard, une condition. */
+const PEAUX_MODELES = [
+  ["Arc-en-ciel", `for c in ["rouge", "orange", "jaune",\n          "vert", "bleu", "violet"]:\n    print(c)`],
+  ["Au hasard", `from random import choice\nfor k in range(20):\n    print(choice(["rose", "blanc", "violet"]))`],
+  ["Serpent corail", `for n in range(24):\n    if n % 2 == 1:\n        print("noir")\n    elif n % 4 == 0:\n        print("rouge")\n    else:\n        print("jaune")`],
+];
 function vueAccueil() {
   const suite = prochainChapitre(), commence = Object.keys(S.faits).length > 0;
   const lien = suite ? `#/c/${suite.id}/${premierAFaire(suite)}` : "#/defis";
   app().innerHTML = `${bandeauRevisions()}
   <section class="hero">
+    <h1>Python s'apprend en l'écrivant.</h1>
     <div class="hero-texte">
-      <h1>Python s'apprend en l'écrivant.</h1>
-      <p>Des leçons de deux minutes, des exercices corrigés à l'instant, et un serpent qui s'allonge à chaque chapitre terminé. Tout se passe dans le navigateur, sans compte ni installation.</p>
+      <p>Des leçons de deux minutes, des exercices corrigés à l'instant, et un serpent qui change de peau à chaque étape réussie. Tout se passe dans le navigateur, sans compte ni installation.</p>
       <a class="btn gros" href="${lien}">${!suite ? "Relever un défi" : commence ? `Reprendre : ${h(suite.titre)}` : "Commencer le premier chapitre"}</a>
     </div>
-    <div class="hero-demo">
+    <div class="hero-demo coder">
+      <p class="hero-consigne">Ce programme écrit la peau du serpent : une couleur affichée, un anneau. <span style="white-space:nowrap">Change-le</span>, puis exécute.</p>
       <div class="ed-hote"></div>
-      <div class="actions"><button class="btn" id="demo-run">Exécuter</button><span class="muet">Change le prénom, puis relance.</span></div>
-      <div class="cons" aria-live="polite"></div>
+      <div class="actions"><button class="btn" id="demo-run">Exécuter</button><span class="modeles">${PEAUX_MODELES.map((m, k) => `<button class="btn lien" data-modele="${k}">${m[0]}</button>`).join("")}</span></div>
+      <div class="cons" aria-live="polite" hidden></div>
+      <p class="hero-peau muet" role="status"></p>
     </div>
+    <canvas class="hero-serpent" aria-hidden="true"></canvas>
   </section>
   ${PARCOURS.map(p => {
-    const tete = Math.min(p.chapitres.findIndex(c => !avancement(c).fini) < 0 ? p.chapitres.length - 1 : p.chapitres.findIndex(c => !avancement(c).fini), p.chapitres.length - 1);
-    const tousFinis = p.chapitres.every(c => avancement(c).fini);
-    return `<section class="parcours" aria-labelledby="t-${p.id}">
-      <header><h2 id="t-${p.id}">${h(p.titre)}</h2><p>${h(p.sous)}</p></header>
-      <ol class="serpent" data-tete="${tete}">
-        <svg aria-hidden="true"></svg>
+    const k0 = p.chapitres.findIndex(c => !avancement(c).fini), tete = k0 < 0 ? p.chapitres.length - 1 : k0, fait = p.chapitres.reduce((n, c) => n + avancement(c).f, 0), total = p.chapitres.reduce((n, c) => n + c.etapes.length, 0);
+    return `<section class="parcours p-${p.id}" aria-labelledby="t-${p.id}">
+      <header><h2 id="t-${p.id}">${h(p.titre)}</h2><p>${h(p.sous)}</p><p class="parcours-etat">${p.chapitres.length} chapitres, ${fait ? `${fait} étape${fait > 1 ? "s" : ""} sur ${total}` : `${total} étapes`}</p></header>
+      <ol class="serpent" data-parcours="${p.id}" data-n="${p.chapitres.length}">
         ${p.chapitres.map((c, k) => {
-          const a = avancement(c), s = etoilesChap(c), estTete = k === tete && !tousFinis;
-          return `<li class="rang" style="--k:${[0, 1, 2, 1][k % 4]}">
-            <a class="noeud ${a.fini ? "fait" : ""} ${estTete ? "tete" : ""}" href="#/c/${c.id}/${premierAFaire(c)}" aria-label="Chapitre ${k + 1}, ${h(c.titre)}, ${a.f} étapes sur ${a.n}">
-              ${estTete ? `<span class="yeux"><i></i><i></i></span>` : a.fini ? "✓" : k + 1}
-            </a>
-            <div class="rang-texte">
-              <a href="#/c/${c.id}/${premierAFaire(c)}"><strong>${h(c.titre)}</strong></a>
-              <span>${h(c.resume)}</span>
-              <span class="rang-etat">${a.f > 0 ? `${a.f} / ${a.n} étapes ${etoilesHtml(s.n ? Math.max(1, Math.round(3 * s.n / s.max)) : 0)}` : `${a.n} étapes`}</span>
-            </div>
+          const a = avancement(c), s = etoilesChap(c), ici = k === tete && k0 >= 0;
+          return `<li class="rang ${a.fini ? "fait" : ""} ${ici && commence && a.f ? "ici" : ""}" data-part="${a.f / a.n}">
+            <a href="#/c/${c.id}/${premierAFaire(c)}" aria-label="Chapitre ${k + 1}, ${h(c.titre)}, ${a.f} étapes sur ${a.n}"><strong><span class="rang-n">${k + 1}</span> ${h(c.titre)}</strong></a>
+            <span>${h(c.resume)}</span>
+            <span class="rang-etat">${a.f > 0 ? `${a.f} / ${a.n} étapes ${etoilesHtml(s.n ? Math.max(1, Math.round(3 * s.n / s.max)) : 0)}` : `${a.n} étapes`}</span>
           </li>`; }).join("")}
       </ol>
+      <canvas class="parcours-serpent" aria-hidden="true"></canvas>
     </section>`; }).join("")}
   <section class="parcours fin-parcours">
     <header><h2>Défis</h2><p>${DEFIS.etapes.length} problèmes plus corsés, à tenter quand tu veux. Celui du jour rapporte le double.</p></header>
-    <a class="btn secondaire" href="#/defis">Voir les défis</a>
+    <div class="defi-jour"><p>Aujourd'hui</p><a href="#/c/defis/${defiDuJour()}"><strong>${h(DEFIS.etapes[defiDuJour()].titre)}</strong></a><a class="btn secondaire" href="#/defis">Voir les défis</a></div>
   </section>`;
   const cons = $(".hero-demo .cons");
-  const ed = editeur(`prenom = "Ada"\nfor i in range(1, 4):\n    print("Bravo", prenom, "!" * i)`, { min: 3, onRun: () => lancer() });
+  const ed = editeur(PEAU_DEPART, { min: 7, label: "Programme qui écrit la peau du serpent", onRun: () => lancer() });
   $(".hero-demo .ed-hote").appendChild(ed.el);
-  const lancer = () => executerInteractif(ed.valeur(), cons);
+  const lancer = async () => {
+    cons.hidden = false; const r = await executerInteractif(ed.valeur(), cons); if (!cons.isConnected) return;
+    if (r.erreur || !r.sortie.trim()) { $(".hero-peau").textContent = ""; return; }
+    cons.hidden = true; $(".hero-peau").textContent = Peau.ecrire(r.sortie);
+  };
   $("#demo-run").onclick = lancer;
-  requestAnimationFrame(dessinerSerpents);
+  $$("[data-modele]").forEach(b => b.onclick = () => { ed.fixer(PEAUX_MODELES[+b.dataset.modele][1]); lancer(); });
+  Peau.accueil(PEAU_DEPART);
 }
 
-function dessinerSerpents() {
-  $$(".serpent").forEach(s => {
-    const svg = $("svg", s), r = s.getBoundingClientRect();
-    if (!r.width) return;
-    const pts = $$(".noeud", s).map(n => { const b = n.getBoundingClientRect(); return [b.left - r.left + b.width / 2, b.top - r.top + b.height / 2]; });
-    const chemin = p => p.map((q, k) => { if (!k) return `M${q[0]} ${q[1]}`; const o = p[k - 1], my = (o[1] + q[1]) / 2; return `C${o[0]} ${my} ${q[0]} ${my} ${q[0]} ${q[1]}`; }).join(" ");
-    const tete = +s.dataset.tete;
-    svg.setAttribute("viewBox", `0 0 ${r.width} ${r.height}`);
-    svg.innerHTML = `<path class="piste" d="${chemin(pts)}"/>` + (tete > 0 ? `<path class="corps" d="${chemin(pts.slice(0, tete + 1))}"/><path class="ecailles" d="${chemin(pts.slice(0, tete + 1))}"/>` : "");
-  });
-}
-
+const NOMS_ETAPE = { lecon: "Leçon", qcm: "Question", predire: "Prédiction", ordre: "Remise en ordre", code: "Exercice" }, nomEtape = x => x.bug ? "Chasse au bug" : NOMS_ETAPE[x.t];
 function vueChapitre(c, brut) {
   const parc = PARCOURS.find(p => p.chapitres.includes(c));
   const estDefi = c.id === "defis";
   if (brut === "fin") return vueFin(c, parc);
   const i = Math.max(0, Math.min(c.etapes.length - 1, parseInt(brut, 10) || 0)), e = c.etapes[i];
-  const noms = { lecon: "Leçon", qcm: "Question", predire: "Prédiction", ordre: "Remise en ordre", code: "Exercice" }, nom = x => x.bug ? "Chasse au bug" : noms[x.t];
+  const nom = nomEtape;
   app().innerHTML = `
-  <div class="fil">
+  <div class="fil p-${estDefi ? "defis" : parc.id}">
     <a href="${estDefi ? "#/defis" : "#/"}" class="retour">${estDefi ? "Tous les défis" : "Parcours"}</a>
     <span class="fil-titre">${estDefi ? "Défi" : `${h(parc.titre)}, chapitre ${parc.chapitres.indexOf(c) + 1}`} : <strong>${h(estDefi ? e.titre : c.titre)}</strong></span>
-    ${estDefi ? "" : `<ol class="pas" aria-label="Étapes du chapitre">${c.etapes.map((x, k) => `<li><a href="#/c/${c.id}/${k}" class="${S.faits[idEtape(c, k)] ? "fait" : ""} ${x.t === "lecon" ? "lecon" : ""}" ${k === i ? 'aria-current="step"' : ""} title="${nom(x)}${x.titre ? " : " + h(x.titre) : ""}"><span class="sr">Étape ${k + 1}, ${nom(x)}</span></a></li>`).join("")}</ol>`}
+    ${estDefi ? "" : `<span class="fil-etape">Étape ${i + 1} sur ${c.etapes.length}, ${nom(e).toLowerCase()}</span>`}
+    ${estDefi ? "" : `<canvas class="fil-serpent" aria-hidden="true"></canvas><ol class="pas" data-parcours="${parc.id}" style="--n:${c.etapes.length}" aria-label="Étapes du chapitre">${c.etapes.map((x, k) => `<li><a href="#/c/${c.id}/${k}" class="${S.faits[idEtape(c, k)] ? "fait" : ""} ${x.t === "lecon" ? "lecon" : ""}" ${k === i ? 'aria-current="step"' : ""} title="${nom(x)}${x.titre ? " : " + h(x.titre) : ""}"><span class="sr">Étape ${k + 1}, ${nom(x)}</span></a></li>`).join("")}</ol>`}
   </div>
   <article class="etape etape-${e.t}"></article>
   <nav class="etape-nav" aria-label="Navigation entre les étapes">
@@ -399,6 +399,7 @@ function vueChapitre(c, brut) {
     ${!estDefi ? `<a href="#/c/${c.id}/${i + 1 < c.etapes.length ? i + 1 : "fin"}">${i + 1 < c.etapes.length ? "Passer à la suite" : "Bilan du chapitre"}</a>` : ""}
   </nav>`;
   ({ lecon: etapeLecon, qcm: etapeQcm, predire: etapePredire, ordre: etapeOrdre, code: etapeCode })[e.t]($(".etape"), c, i, e);
+  Peau.fil();
 }
 
 const suivant = (c, i) => c.id === "defis" ? "#/defis" : `#/c/${c.id}/${i + 1 < c.etapes.length ? i + 1 : "fin"}`;
@@ -408,11 +409,11 @@ function bandeauSucces(z, c, i, etoiles, expl) {
   const suite = { ameliore: `<span class="gain">Étoiles améliorées</span>`, inchange: `<span class="muet">Déjà validé auparavant</span>`,
     attendre: `<p>Tes étoiles ne changent pas aujourd'hui : refaire tout de suite, c'est recopier. Reviens un autre jour et réussis sans aide pour en gagner.</p>` }[etat];
   b.innerHTML = `<div><strong>Réussi ${etoilesHtml(total)}</strong>${gain ? `<span class="gain">+${gain} XP${double ? " (défi du jour, points doublés)" : ""}</span>` : suite}${expl ? `<p>${hr(expl)}</p>` : ""}</div><a class="btn" href="${suivant(c, i)}">${c.id === "defis" ? "Retour aux défis" : "Continuer"}</a>`;
-  z.appendChild(b); $("a", b).focus({ preventScroll: true }); b.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  (z.classList.contains("etape") && $(".lire", z) || z).appendChild(b); $("a", b).focus({ preventScroll: true }); b.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 function etapeLecon(z, c, i, e) {
-  z.innerHTML = `<h1>${h(e.titre)}</h1><div class="prose">${racines(e.texte)}</div>${e.code ? `<div class="essai"><p class="essai-titre">À toi d'essayer</p><div class="ed-hote"></div><div class="actions"><button class="btn secondaire" id="run">Exécuter</button><button class="btn secondaire" id="pap">Pas à pas</button></div><div class="cons"></div></div>` : ""}<div class="actions fin"><button class="btn" id="compris">${S.faits[idEtape(c, i)] ? "Continuer" : "J'ai compris, continuer"}</button></div>`;
+  z.innerHTML = `<div class="lire"><h1>${h(e.titre)}</h1><div class="prose">${racines(e.texte)}</div><div class="actions fin"><button class="btn" id="compris">${S.faits[idEtape(c, i)] ? "Continuer" : "J'ai compris, continuer"}</button></div></div>${e.code ? `<div class="coder essai"><p class="essai-titre">À toi d'essayer</p><div class="ed-hote"></div><div class="actions"><button class="btn secondaire" id="run">Exécuter</button><button class="btn secondaire" id="pap">Pas à pas</button></div><div class="cons"></div></div>` : ""}`;
   if (e.code) {
     const ed = editeur(e.code, { min: 3, onRun: () => go() }), cons = $(".cons", z);
     $(".ed-hote", z).appendChild(ed.el);
@@ -436,7 +437,7 @@ function ordreChoix(choix) {
 
 function etapeQcm(z, c, i, e) {
   let essais = 0, fini = false;
-  z.innerHTML = `<h1>${hr(e.q)}</h1>${e.code ? blocCode(e.code) : ""}<div class="choix">${ordreChoix(e.choix).map(k => `<button data-k="${k}">${h(e.choix[k])}</button>`).join("")}</div><div class="retour-qcm" aria-live="polite"></div>`;
+  z.innerHTML = `<div class="lire"><h1>${hr(e.q)}</h1><div class="choix">${ordreChoix(e.choix).map(k => `<button data-k="${k}">${h(e.choix[k])}</button>`).join("")}</div><div class="retour-qcm" aria-live="polite"></div></div>${e.code ? `<div class="coder">${blocCode(e.code)}</div>` : ""}`;
   $$(".choix button", z).forEach(b => b.onclick = () => {
     if (fini) return; essais++;
     if (+b.dataset.k === e.bon) {
@@ -449,9 +450,10 @@ function etapeQcm(z, c, i, e) {
 
 function etapePredire(z, c, i, e) {
   let essais = 0, vu = false, fini = false;
-  z.innerHTML = `<h1>Qu'affiche ce programme ?</h1><p class="prose">Exécute-le dans ta tête, ligne après ligne, puis écris exactement ce qui s'affichera.</p>${blocCode(e.code)}
+  z.innerHTML = `<div class="lire"><h1>Qu'affiche ce programme ?</h1><p class="prose">Exécute-le dans ta tête, ligne après ligne, puis écris exactement ce qui s'affichera.</p>
   <label for="rep">Ta prédiction (une ligne par affichage)</label><textarea id="rep" class="reponse" rows="${Math.max(2, e.attendu.split("\n").length)}" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
-  <div class="actions"><button class="btn" id="ok">Vérifier</button><button class="btn lien" id="voir" hidden>Exécuter le programme pour voir</button></div><div class="cons" aria-live="polite" hidden></div><div class="retour-qcm" aria-live="polite"></div>`;
+  <div class="actions"><button class="btn" id="ok">Vérifier</button><button class="btn lien" id="voir" hidden>Exécuter le programme pour voir</button></div><div class="retour-qcm" aria-live="polite"></div></div>
+  <div class="coder">${blocCode(e.code)}<div class="cons" aria-live="polite" hidden></div></div>`;
   $("#ok", z).onclick = () => {
     if (fini) return; essais++;
     if (memesSorties($("#rep", z).value, e.attendu)) { fini = true; $(".retour-qcm", z).textContent = ""; bandeauSucces(z, c, i, vu ? 1 : essais === 1 ? 3 : 2, e.expl); }
@@ -469,7 +471,8 @@ function melanger(lignes) {
 }
 function etapeOrdre(z, c, i, e) {
   let ordre = melanger(e.lignes), essais = 0, fini = false;
-  z.innerHTML = `<h1>Remets les lignes dans l'ordre</h1><p class="prose">${h(e.q)}</p><ol class="lignes"></ol><div class="actions"><button class="btn" id="ok">Vérifier</button></div><div class="cons" aria-live="polite" hidden></div><div class="retour-qcm" aria-live="polite"></div>`;
+  z.innerHTML = `<div class="lire"><h1>Remets les lignes dans l'ordre</h1><p class="prose">${h(e.q)}</p><div class="retour-qcm" aria-live="polite"></div></div>
+  <div class="coder"><ol class="lignes"></ol><div class="actions"><button class="btn" id="ok">Vérifier</button></div><div class="cons" aria-live="polite" hidden></div></div>`;
   const liste = $(".lignes", z);
   const dessiner = (focus) => {
     liste.innerHTML = ordre.map((l, k) => `<li><pre class="code">${colorer(l)}</pre><span class="fleches"><button data-d="-1" data-k="${k}" aria-label="Monter la ligne ${k + 1}" ${k === 0 ? "disabled" : ""}>↑</button><button data-d="1" data-k="${k}" aria-label="Descendre la ligne ${k + 1}" ${k === ordre.length - 1 ? "disabled" : ""}>↓</button></span></li>`).join("");
@@ -497,8 +500,8 @@ function etapeCode(z, c, i, e) {
   // Exercice déjà validé sans toutes ses étoiles : un autre jour, on repart du code de départ.
   const deja0 = S.faits[id], ancien = S.codes[id], aRefaire = deja0 && deja0.e < 3, repart = aRefaire && deja0.j !== aujourdhui();
   z.innerHTML = `<div class="duo">
-    <div class="enonce"><h1>${h(e.titre)}</h1><p class="difficulte">Difficulté ${"●".repeat(e.d || 1)}<span class="vide">${"●".repeat(3 - (e.d || 1))}</span><span class="sr"> ${e.d || 1} sur 3</span>${e.bug ? `<span class="pastille-bug">Chasse au bug : ${lignesBug(e.bug)}</span>` : ""}</p><div class="prose">${racines(e.enonce)}</div>${!aRefaire ? "" : `<div class="indice refaire"><strong>Déjà validé ${etoilesHtml(deja0.e)}</strong> ${repart ? `Pour gagner des étoiles, réécris ton programme de mémoire, sans indice, et réussis du premier coup.${ancien !== undefined ? ` <button class="btn lien" id="ancien">Revoir mon dernier programme</button>` : ""}` : "Tu pourras améliorer tes étoiles un autre jour, en réécrivant ton programme de mémoire."}</div>`}<div class="indices" aria-live="polite"></div></div>
-    <div class="atelier">
+    <div class="enonce lire"><h1>${h(e.titre)}</h1><p class="difficulte">Difficulté ${"●".repeat(e.d || 1)}<span class="vide">${"●".repeat(3 - (e.d || 1))}</span><span class="sr"> ${e.d || 1} sur 3</span>${e.bug ? `<span class="pastille-bug">Chasse au bug : ${lignesBug(e.bug)}</span>` : ""}</p><div class="prose">${racines(e.enonce)}</div>${!aRefaire ? "" : `<div class="indice refaire"><strong>Déjà validé ${etoilesHtml(deja0.e)}</strong> ${repart ? `Pour gagner des étoiles, réécris ton programme de mémoire, sans indice, et réussis du premier coup.${ancien !== undefined ? ` <button class="btn lien" id="ancien">Revoir mon dernier programme</button>` : ""}` : "Tu pourras améliorer tes étoiles un autre jour, en réécrivant ton programme de mémoire."}</div>`}<div class="indices" aria-live="polite"></div></div>
+    <div class="atelier coder">
       <div class="ed-hote"></div>
       <div class="actions"><button class="btn" id="verif">Vérifier</button><button class="btn secondaire" id="run">Exécuter</button><button class="btn secondaire" id="pap">Pas à pas</button><button class="btn lien" id="indice">${e.indices && e.indices.length ? "Un indice" : ""}</button><button class="btn lien" id="raz">Recommencer</button><button class="btn lien" id="sol" hidden>Voir une solution</button></div>
       <div class="cons"><p class="muet">Exécuter lance ton programme librement. Pas à pas le déroule ligne par ligne en montrant les variables. Vérifier le soumet aux tests.</p></div>
@@ -540,13 +543,14 @@ function etapeCode(z, c, i, e) {
 function vueFin(c, parc) {
   const a = avancement(c), s = etoilesChap(c), k = parc.chapitres.indexOf(c);
   const tous = PARCOURS.flatMap(p => p.chapitres), suite = tous[tous.indexOf(c) + 1];
-  app().innerHTML = `<div class="fil"><a href="#/" class="retour">Parcours</a><span class="fil-titre">${h(parc.titre)}, chapitre ${k + 1} : <strong>${h(c.titre)}</strong></span></div>
+  app().innerHTML = `<div class="fil p-${parc.id}"><a href="#/" class="retour">Parcours</a><span class="fil-titre">${h(parc.titre)}, chapitre ${k + 1} : <strong>${h(c.titre)}</strong></span><canvas class="fil-serpent" aria-hidden="true"></canvas><ol class="pas" data-parcours="${parc.id}" style="--n:${c.etapes.length}" aria-label="Étapes du chapitre">${c.etapes.map((x, k) => `<li><a href="#/c/${c.id}/${k}" class="${S.faits[idEtape(c, k)] ? "fait" : ""} ${x.t === "lecon" ? "lecon" : ""}"  title="${nomEtape(x)}${x.titre ? " : " + h(x.titre) : ""}"><span class="sr">Étape ${k + 1}, ${nomEtape(x)}</span></a></li>`).join("")}</ol></div>
   <article class="etape bilan">
-    ${a.fini ? `<h1>Chapitre terminé, le serpent s'allonge.</h1><p class="bilan-etoiles">${s.n} / ${s.max} <span class="etoiles">★</span></p><p class="prose">${s.n === s.max ? "Toutes les étoiles : rien à redire." : "Pour gagner les étoiles manquantes, refais les exercices concernés un autre jour, de mémoire, sans indice et du premier coup."}</p>`
+    ${a.fini ? `<h1>Chapitre terminé, le serpent fait peau neuve.</h1><p class="bilan-etoiles">${s.n} / ${s.max} <span class="etoiles">★</span></p><p class="prose">${s.n === s.max ? "Toutes les étoiles : rien à redire." : "Pour gagner les étoiles manquantes, refais les exercices concernés un autre jour, de mémoire, sans indice et du premier coup."}</p>`
       : `<h1>Il reste ${a.n - a.f} étape${a.n - a.f > 1 ? "s" : ""} dans ce chapitre.</h1>`}
     <ol class="recap">${c.etapes.map((e, i) => { const f = S.faits[idEtape(c, i)]; return `<li class="${f ? "fait" : ""}"><a href="#/c/${c.id}/${i}">${h(e.titre || { qcm: "Question", predire: "Prédiction", ordre: "Remise en ordre" }[e.t])}</a>${f ? (e.t === "lecon" ? `<span class="muet">lue</span>` : etoilesHtml(f.e)) : `<span class="muet">à faire</span>`}</li>`; }).join("")}</ol>
     <div class="actions fin">${a.fini && suite ? `<a class="btn" href="#/c/${suite.id}/0">Chapitre suivant : ${h(suite.titre)}</a>` : !a.fini ? `<a class="btn" href="#/c/${c.id}/${premierAFaire(c)}">Reprendre le chapitre</a>` : `<a class="btn" href="#/defis">Passer aux défis</a>`}${a.f && fichesDues().length ? `<a class="btn secondaire" href="#/revisions">Réviser</a>` : ""}<a class="btn secondaire" href="#/">Retour au parcours</a></div>
   </article>`;
+  Peau.fil();
 }
 
 function vueDefis() {
@@ -556,8 +560,8 @@ function vueDefis() {
 }
 
 function vueBac() {
-  app().innerHTML = `<section class="page bac"><h1>Bac à sable</h1><p class="prose">Un espace libre pour tester une idée, vérifier un calcul ou préparer un exercice de maths. Ton programme est conservé d'une visite à l'autre.</p>
-  <div class="ed-hote"></div><div class="actions"><button class="btn" id="run">Exécuter</button><button class="btn secondaire" id="pap">Pas à pas</button><button class="btn secondaire" id="dl">Télécharger le fichier .py</button><button class="btn lien" id="vider">Tout effacer</button></div><div class="cons"><p class="muet">Le résultat s'affichera ici. Raccourci : Ctrl + Entrée.</p></div></section>`;
+  app().innerHTML = `<section class="page bac"><div class="lire"><h1>Bac à sable</h1><p class="prose">Un espace libre pour tester une idée, vérifier un calcul ou préparer un exercice de maths. Ton programme est conservé d'une visite à l'autre.</p></div>
+  <div class="coder"><div class="ed-hote"></div><div class="actions"><button class="btn" id="run">Exécuter</button><button class="btn secondaire" id="pap">Pas à pas</button><button class="btn secondaire" id="dl">Télécharger le fichier .py</button><button class="btn lien" id="vider">Tout effacer</button></div><div class="cons"><p class="muet">Le résultat s'affichera ici. Raccourci : Ctrl + Entrée.</p></div></div></section>`;
   const cons = $(".cons"), ed = editeur(S.bac.code, { min: 14, onChange: v => { S.bac.code = v; sauver(); }, onRun: () => go() });
   $(".ed-hote").appendChild(ed.el);
   const go = async () => { S.bac.runs++; verifierBadges(); sauver(); await executerInteractif(ed.valeur(), cons); };
@@ -581,7 +585,7 @@ function vueProfil() {
   app().innerHTML = `<section class="page profil"><h1>Profil</h1>
   <div class="profil-haut">
     <div class="mue"><p class="mue-nom">${h(nv.nom)}</p><p>${S.xp} XP${nv.max ? `, prochaine mue à ${nv.max} XP (${h(NIVEAUX[nv.i + 1][1])})` : ", niveau maximal atteint"}</p><div class="jauge grand"><i style="width:${nv.max ? Math.round(100 * (S.xp - nv.min) / (nv.max - nv.min)) : 100}%"></i></div>
-    <ol class="mues">${NIVEAUX.map((n, k) => `<li class="${k <= nv.i ? "fait" : ""}">${h(n[1])}</li>`).join("")}</ol></div>
+    <canvas class="profil-serpent" aria-hidden="true"></canvas><ol class="mues">${NIVEAUX.map((n, k) => `<li class="${k <= nv.i ? "fait" : ""}" style="--k:${k}">${h(n[1])}</li>`).join("")}</ol></div>
     <dl class="chiffres"><div><dt>Étapes validées</dt><dd>${nbExos} / ${total}</dd></div><div><dt>Jours d'affilée</dt><dd>${S.serie.n}</dd></div><div><dt>Badges</dt><dd>${Object.keys(S.badges).length} / ${BADGES.length}</dd></div></dl>
   </div>
   <h2>Badges</h2>
@@ -592,6 +596,7 @@ function vueProfil() {
   <label for="classe">Classe, écrite comme ton professeur l'a indiquée (par exemple 2DE4)</label><input id="classe" type="text" maxlength="12" value="${h(S.classe || "")}" autocomplete="off">
   <div class="actions"><button class="btn" id="codeprof">Code pour mon professeur</button><button class="btn secondaire" id="bilan">Copier mon bilan</button><button class="btn secondaire" id="exp">Sauvegarder ma progression</button><label class="btn secondaire" for="imp">Restaurer une sauvegarde</label><input type="file" id="imp" accept="application/json,.json" class="sr"><button class="btn lien danger" id="raz">Tout effacer</button></div>
   <textarea id="bilan-txt" class="reponse large" rows="8" readonly hidden aria-label="Texte à copier"></textarea></section>`;
+  Peau.profil(nv);
   $("#pseudo").oninput = ev => { S.pseudo = ev.target.value.trim(); sauver(); };
   $("#classe").oninput = ev => { S.classe = normClasse(ev.target.value); sauver(); };
   $("#classe").onchange = ev => { ev.target.value = S.classe || ""; };
@@ -631,7 +636,6 @@ function route() {
 }
 
 window.addEventListener("hashchange", route);
-window.addEventListener("resize", () => requestAnimationFrame(dessinerSerpents));
 document.addEventListener("DOMContentLoaded", () => {
   appliquerTheme(); majEntete();
   const clLien = normClasse(new URLSearchParams(location.search).get("classe"));   // lien donné par le professeur
@@ -650,5 +654,5 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(insecables))).observe($("#app"), { childList: true, subtree: true });
   route();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(dessinerSerpents);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(Peau.tout);
 });
